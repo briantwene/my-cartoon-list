@@ -1,0 +1,9 @@
+<main>
+  <p>{{message()}}</p>
+
+  <ol>
+    @for(item of cartoons(); track item.name) {
+      <app-cartoon-card [cartoon]="item" />
+    }
+  </ol>
+</main>
