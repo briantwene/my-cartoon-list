@@ -1,0 +1,6 @@
+@CartoonList.Api_HostAddress = http://localhost:5068
+
+GET {{CartoonList.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
