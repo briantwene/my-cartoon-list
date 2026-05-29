@@ -3,7 +3,16 @@
 
   <ol>
     @for(item of cartoons(); track item.name) {
-      <app-cartoon-card [cartoon]="item" />
+      <app-cartoon-card [cartoon]="item" (cartoonSelected)="selectCartoon($event)" />
+      <br>
     }
   </ol>
+
+
+
+  @if(selectedCartoon()) {
+    <h2>Selected</h2>
+    <p>{{selectedCartoon()?.name}}</p>
+    <p>{{selectedCartoon()?.description}}</p>
+  }
 </main>

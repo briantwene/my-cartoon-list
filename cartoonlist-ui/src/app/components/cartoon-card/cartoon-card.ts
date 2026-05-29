@@ -1,5 +1,6 @@
-import { Component, input, Input } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Cartoon } from '../../models';
+import { CartoonService } from '../../services/cartoon.service';
 
 @Component({
   selector: 'app-cartoon-card',
@@ -8,5 +9,12 @@ import { Cartoon } from '../../models';
   styleUrl: './cartoon-card.css',
 })
 export class CartoonCard {
-  cartoon = input<Cartoon | null>(null);
+  cartoonService = inject(CartoonService);
+  cartoon = input.required<Cartoon>();
+
+  cartoonSelected = output<number>();
+
+  selectCard(id: number) {
+    this.cartoonSelected.emit(id);
+  }
 }

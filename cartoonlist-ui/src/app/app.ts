@@ -5,37 +5,39 @@ import { lastValueFrom } from 'rxjs';
 import { TestMessage } from 'rxjs/internal/testing/TestMessage';
 import { Cartoon, TestMesssage } from './models';
 import { CartoonService } from './services/cartoon.service';
-import { CartoonCard } from "./components/cartoon-card/cartoon-card";
+import { CartoonCard } from './components/cartoon-card/cartoon-card';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, CartoonCard],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App implements OnInit {
   protected readonly title = signal('cartoonlist-ui');
   private http = inject(HttpClient);
-  cartoonService :CartoonService = inject(CartoonService);
-  message = signal("");
+  cartoonService: CartoonService = inject(CartoonService);
+  message = signal('');
   cartoons = signal<Cartoon[]>([]);
-
+  selectedCartoon = signal<Cartoon | null>(null);
 
   async ngOnInit() {
     const response = await this.fetchMessage();
     const cartoonResponse = await this.cartoonService.fetchCartoons();
-    console.log(cartoonResponse)
-    this.message.set(response.message)
+    console.log(cartoonResponse);
+    this.message.set(response.message);
     this.cartoons.set(cartoonResponse);
   }
 
-  async fetchMessage(){
+  selectCartoon(id: number) {
+    this.cartoonService.fetchById(id).then((cartoon) => this.selectedCartoon.set(cartoon));
+  }
+
+  async fetchMessage() {
     try {
-      return lastValueFrom(this.http.get<TestMesssage>("http://localhost:5068/api/test"))
+      return lastValueFrom(this.http.get<TestMesssage>('http://localhost:5068/api/test'));
     } catch (error) {
       throw error;
     }
   }
-
-
 }

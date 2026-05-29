@@ -1,1 +1,4 @@
-<p>{{cartoon()?.name}}</p>
+<div (click)="selectCard(cartoon().id)">
+    <div>{{cartoon().name}}</div>
+    <div>{{cartoon().network}} - {{cartoon().year}}</div>
+</div>

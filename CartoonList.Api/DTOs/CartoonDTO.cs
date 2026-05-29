@@ -4,4 +4,10 @@
 namespace CartoonList.Api.DTOs;
 
 
-public record CartoonDto(string Name);
+public record CartoonDto(
+    int Id,
+    string Name,
+    string Network,
+    int Year,
+    string Description
+);

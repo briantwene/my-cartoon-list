@@ -4,5 +4,9 @@ export interface TestMesssage {
 
 
 export interface Cartoon {
-    name: string;
+  id: number;
+  name: string;
+  network: string;
+  year: number;
+  description: string;
 }
