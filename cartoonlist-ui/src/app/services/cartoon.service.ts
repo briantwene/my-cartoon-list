@@ -17,7 +17,7 @@ export class CartoonService {
     }
   }
 
-  async fetchById(id: number) {
+  async fetchById(id: string) {
     try {
       const response = await lastValueFrom(
         this.http.get<Cartoon>(`http://localhost:5068/api/cartoons/${id}`),

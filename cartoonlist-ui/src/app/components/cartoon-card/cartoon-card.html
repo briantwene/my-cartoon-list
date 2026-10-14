@@ -1,4 +1,6 @@
-<div (click)="selectCard(cartoon().id)">
-    <div>{{cartoon().name}}</div>
-    <div>{{cartoon().network}} - {{cartoon().year}}</div>
-</div>
+<a [routerLink]="['/cartoons', cartoon().id]">
+  <div>
+    <div>{{ cartoon().name }}</div>
+    <div>{{ cartoon().network }} - {{ cartoon().year }}</div>
+  </div>
+</a>
