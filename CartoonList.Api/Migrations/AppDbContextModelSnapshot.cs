@@ -38,6 +38,9 @@ namespace CartoonList.Api.Migrations
                     b.Property<string>("Network")
                         .HasColumnType("text");
 
+                    b.Property<string>("PosterUrl")
+                        .HasColumnType("text");
+
                     b.Property<int>("ProviderId")
                         .HasColumnType("integer");
 
