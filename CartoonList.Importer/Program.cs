@@ -37,6 +37,10 @@ class Program
     Two errors - HttpRequestException, TaskCancledException -> OperationCanceledException
     And a general Catch all exception
     Look at making the text colored here and there.
+
+    TODO: Show progress during the import:
+    - processed seed count (e.g. 12/154) and current title
+    - final counts for cartoons added, updated, and searches that failed or found no matches
     */
     static async Task Main(string[] args)
     {
