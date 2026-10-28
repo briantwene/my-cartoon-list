@@ -1,49 +1,55 @@
 namespace CartoonList.Tests;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
-using Microsoft.Extensions.Configuration;
 using Npgsql;
+using Respawn;
+using Testcontainers.PostgreSql;
 
 public class CatalogueDatabaseFixture : IAsyncLifetime
 {
-    DbContextOptions<AppDbContext> Options { get; }
 
-
-    public CatalogueDatabaseFixture()
-    {
-        // get the connectionstring from configuration
-        IConfiguration configuration = new ConfigurationBuilder()
-        .AddUserSecrets<CatalogueDatabaseFixture>()
-        .Build();
-
-        var connectionString = configuration
-        .GetConnectionString("CartoonListDB_Test")
-        ?? throw new InvalidOperationException("Test database string not configured");
-
-        var databaseName = new NpgsqlConnectionStringBuilder(connectionString).Database;
-
-        if (databaseName != "cartoonlistdb_test") throw new InvalidOperationException("Refusing to use a database other than cartoonlist_test");
-
-        Options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(connectionString)
-            .Options;
-    }
+    private readonly PostgreSqlContainer _postgreSqlContainer = new PostgreSqlBuilder("postgres:18-alpine").Build();
+    private DbContextOptions<AppDbContext> _options = null!;
+    private Respawner _respawner = null!;
 
 
     public AppDbContext CreateContext()
     {
-        return new AppDbContext(Options);
+        return new AppDbContext(_options);
+    }
+
+    public async Task ResetDatabaseAsync()
+    {
+        await using var conn = new NpgsqlConnection(_postgreSqlContainer.GetConnectionString());
+        await conn.OpenAsync();
+        await _respawner.ResetAsync(conn);
+
     }
 
     public async Task InitializeAsync()
     {
+
+        await _postgreSqlContainer.StartAsync();
+        _options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(_postgreSqlContainer.GetConnectionString())
+            .Options;
+
+
         await using var context = CreateContext();
         await context.Database.MigrateAsync();
+
+
+        await using var conn = new NpgsqlConnection(_postgreSqlContainer.GetConnectionString());
+        await conn.OpenAsync();
+        _respawner = await Respawner.CreateAsync(conn, new RespawnerOptions
+        {
+            DbAdapter = DbAdapter.Postgres,
+            TablesToIgnore = ["__EFMigrationsHistory"]
+        });
     }
 
-    public Task DisposeAsync()
+    public async Task DisposeAsync()
     {
-        return Task.CompletedTask;
+        await _postgreSqlContainer.DisposeAsync();
     }
 }

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace CartoonList.Tests;
 
-public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>
+public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>, IAsyncLifetime
 {
 
     private readonly CatalogueDatabaseFixture _fixture;
@@ -40,41 +40,26 @@ public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>
             Year = 2005
         };
 
-        bool inserted = false;
 
-        try
-        {
+        context.Cartoons.Add(cartoon);
+        await context.SaveChangesAsync();
 
-            context.Cartoons.Add(cartoon);
-            await context.SaveChangesAsync();
-            inserted = true;
 
-            await using var queryContext = _fixture.CreateContext();
-            var service = new CatalogueService(queryContext);
+        await using var queryContext = _fixture.CreateContext();
+        var service = new CatalogueService(queryContext);
 
-            // Act
-            CartoonDto? result = await service.GetCartoonById(cartoon.Id);
+        // Act
+        CartoonDto? result = await service.GetCartoonById(cartoon.Id);
 
-            // Assert - cartoon is not null and cartoon is the correct
-            Assert.NotNull(result);
-            Assert.Equal(cartoon.Id, result.Id);
-            Assert.Equal(cartoon.Name, result.Name);
-            Assert.Equal(cartoon.ProviderId, result.ProviderId);
-            Assert.Equal(cartoon.Description, result.Description);
-            Assert.Equal(cartoon.Network, result.Network);
-            Assert.Equal(cartoon.PosterUrl, result.PosterUrl);
-            Assert.Equal(cartoon.Year, result.Year);
-        }
-        finally
-        {
-            if (inserted)
-            {
-                // Cleanup, even when assertion fails
-                context.Cartoons.Remove(cartoon);
-                await context.SaveChangesAsync();
-            }
-
-        }
+        // Assert - cartoon is not null and cartoon is the correct
+        Assert.NotNull(result);
+        Assert.Equal(cartoon.Id, result.Id);
+        Assert.Equal(cartoon.Name, result.Name);
+        Assert.Equal(cartoon.ProviderId, result.ProviderId);
+        Assert.Equal(cartoon.Description, result.Description);
+        Assert.Equal(cartoon.Network, result.Network);
+        Assert.Equal(cartoon.PosterUrl, result.PosterUrl);
+        Assert.Equal(cartoon.Year, result.Year);
 
     }
 
@@ -112,35 +97,20 @@ public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>
         await using var context = _fixture.CreateContext();
 
         var cartoons = CreateTestCartoons();
+        context.Cartoons.AddRange(cartoons);
+        await context.SaveChangesAsync();
+        // act
+        await using var queryContext = _fixture.CreateContext();
 
-        bool inserted = false;
+        var catalogueService = new CatalogueService(queryContext);
 
-        try
-        {
-            context.Cartoons.AddRange(cartoons);
-            await context.SaveChangesAsync();
-            inserted = true;
+        var result = await catalogueService.SearchCartoon(title);
 
-            // act
-            await using var queryContext = _fixture.CreateContext();
+        // assert
+        Assert.Equal(2, result.Count);
+        Assert.Contains(result, (cartoon) => cartoon.Name == "Ben 10");
+        Assert.Contains(result, (cartoon) => cartoon.Name == "Ben 10: Alien Force");
 
-            var catalogueService = new CatalogueService(queryContext);
-
-            var result = await catalogueService.SearchCartoon(title);
-
-            // assert
-            Assert.Equal(2, result.Count);
-            Assert.Contains(result, (cartoon) => cartoon.Name == "Ben 10");
-            Assert.Contains(result, (cartoon) => cartoon.Name == "Ben 10: Alien Force");
-        }
-        finally
-        {
-            if (inserted)
-            {
-                context.Cartoons.RemoveRange(cartoons);
-                await context.SaveChangesAsync();
-            }
-        }
 
 
 
@@ -156,32 +126,19 @@ public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>
 
         var cartoons = CreateTestCartoons();
 
-        bool inserted = false;
+        context.Cartoons.AddRange(cartoons);
+        await context.SaveChangesAsync();
 
-        try
-        {
-            context.Cartoons.AddRange(cartoons);
-            await context.SaveChangesAsync();
-            inserted = true;
 
-            // act
-            await using var queryContext = _fixture.CreateContext();
+        // act
+        await using var queryContext = _fixture.CreateContext();
 
-            var catalogueService = new CatalogueService(queryContext);
+        var catalogueService = new CatalogueService(queryContext);
 
-            var result = await catalogueService.SearchCartoon("SpongeBob");
+        var result = await catalogueService.SearchCartoon("SpongeBob");
 
-            // assert
-            Assert.Empty(result);
-        }
-        finally
-        {
-            if (inserted)
-            {
-                context.Cartoons.RemoveRange(cartoons);
-                await context.SaveChangesAsync();
-            }
-        }
+        // assert
+        Assert.Empty(result);
 
 
 
@@ -192,38 +149,25 @@ public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>
     [InlineData(null)]
     public async Task SearchCartoon_WhenNullOrEmptyTitle_ReturnsAllResults(string? title)
     {
-        // arrange 
+        // arrange
 
         await using var context = _fixture.CreateContext();
 
         var cartoons = CreateTestCartoons();
 
-        bool inserted = false;
+        context.Cartoons.AddRange(cartoons);
+        await context.SaveChangesAsync();
 
-        try
-        {
-            context.Cartoons.AddRange(cartoons);
-            await context.SaveChangesAsync();
-            inserted = true;
+        // act
+        await using var queryContext = _fixture.CreateContext();
 
-            // act
-            await using var queryContext = _fixture.CreateContext();
+        var catalogueService = new CatalogueService(queryContext);
 
-            var catalogueService = new CatalogueService(queryContext);
+        var result = await catalogueService.SearchCartoon(title);
 
-            var result = await catalogueService.SearchCartoon(title);
+        // assert
+        Assert.Equal(3, result.Count);
 
-            // assert
-            Assert.Equal(3, result.Count);
-        }
-        finally
-        {
-            if (inserted)
-            {
-                context.Cartoons.RemoveRange(cartoons);
-                await context.SaveChangesAsync();
-            }
-        }
 
     }
 
@@ -260,5 +204,15 @@ public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>
                 Year = 2010
             }
         ];
+    }
+
+    public async Task InitializeAsync()
+    {
+        await _fixture.ResetDatabaseAsync();
+    }
+
+    public Task DisposeAsync()
+    {
+        return Task.CompletedTask;
     }
 }
