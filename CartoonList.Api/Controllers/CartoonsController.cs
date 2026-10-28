@@ -3,6 +3,7 @@
 using CartoonList.Api.Entities;
 using CartoonList.Api.DTOs;
 using Microsoft.AspNetCore.Mvc;
+using CartoonList.Api.Services;
 
 namespace CartoonList.Api.Controllers;
 
@@ -10,14 +11,14 @@ namespace CartoonList.Api.Controllers;
 
 
 
-public class CartoonsController : BaseApiController
+public class CartoonsController(ICatalogueService catalogueService) : BaseApiController
 {
 
     [HttpGet]
-    public async Task<ActionResult<List<CartoonDto>>> Get()
+    public async Task<ActionResult<List<CartoonDto>>> Get(string? title)
     {
 
-        var response = CartoonData.CartoonList.Select(cartoon => cartoon.ToDto()).ToList();
+        var response = await catalogueService.SearchCartoon(title);
 
         return Ok(response);
     }
@@ -25,14 +26,16 @@ public class CartoonsController : BaseApiController
     [HttpGet("{id}")]
     public async Task<ActionResult<CartoonDto>> GetById(int id)
     {
-        var response = CartoonData.CartoonList.Find(cartoon => cartoon.Id == id);
 
-        if (response == null)
+        var response = await catalogueService.GetCartoonById(id);
+
+        if (response is null)
         {
             return NotFound("Cartoon Not Found!");
         }
 
         return Ok(response);
     }
+
 
 }
