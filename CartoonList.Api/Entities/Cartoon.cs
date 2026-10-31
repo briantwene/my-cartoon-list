@@ -12,4 +12,5 @@ public class Cartoon
     public string? Description { get; set; }
     public string? Network {get; set;}
     public int? Year { get; set; }
+    public ICollection<WatchlistItem> Watchlists = [];
 }
