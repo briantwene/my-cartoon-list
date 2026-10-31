@@ -1,5 +1,6 @@
 namespace CartoonList.Api.Services;
 
+using CartoonList.Api.Data;
 using CartoonList.Api.DTOs;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +12,7 @@ public class CatalogueService(AppDbContext db) : ICatalogueService
         return await db.Cartoons
         .Where(cartoon => cartoon.Id == id)
         .Select(c => c.ToDto())
-        .SingleOrDefaultAsync();
+        .FirstOrDefaultAsync();
     }
 
 

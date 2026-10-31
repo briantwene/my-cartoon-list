@@ -4,13 +4,14 @@ using CartoonList.Api.Entities;
 using CartoonList.Api.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using CartoonList.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CartoonList.Api.Controllers;
 
 
 
 
-
+[Authorize]
 public class CartoonsController(ICatalogueService catalogueService) : BaseApiController
 {
 

@@ -19,6 +19,7 @@ Load them into database
 
 // HTTP Client
 using System.Net.Http.Json;
+using CartoonList.Api.Data;
 using CartoonList.Api.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

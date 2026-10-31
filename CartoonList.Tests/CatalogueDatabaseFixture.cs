@@ -1,5 +1,6 @@
 namespace CartoonList.Tests;
 
+using CartoonList.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Respawn;
