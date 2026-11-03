@@ -2,61 +2,65 @@
 
 
 
+using System.Security.Claims;
 using CartoonList.Api.Controllers;
 using CartoonList.Api.DTOs;
 using CartoonList.Api.Entities;
+using CartoonList.Api.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-public class WatchListController : BaseApiController
+public class WatchListController(IWatchlistService watchlistService, UserManager<User> userManager) : BaseApiController
 {
-    // [HttpGet]
-    // public async Task<IEnumerable<WatchListItemDto>> Get()
-    // {
-    //     // for this due to the relationship between the list item and cartoon need to get the name for the DTO
-    //     var response = WatchListData.WatchList.Select(item =>
-    //     {
-    //         var cartoon = CartoonData.CartoonList.First(cartoon => cartoon.Id == item.CartoonId);
-    //         // do the creation of the DTO here
-    //         return item.ToDto(cartoon);
-    //     }).ToList();
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<WatchlistItemDto>>> Get()
+    {
+        var userIdClaim = userManager.GetUserId(User);
 
-    //     return response;
-    // }
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
 
-    // [HttpPost]
-    // public async Task<IActionResult> Post(AddWatchListItemDto item)
-    // {
-    //     var cartoon = CartoonData.CartoonList.FirstOrDefault(cartoon => cartoon.Id == item.CartoonId);
+        var result = await watchlistService.GetList(userId);
 
+        if (!result.IsSuccess)
+        {
+            return result.Error switch
+            {
+                ListError.AlreadyExists => Conflict(),
+                ListError.CartoonNotFound => NotFound(),
+                _ => StatusCode(500)
+            };
+        }
 
-    //     if (cartoon is null)
-    //     {
-    //         return NotFound("doesn't Exist");
-    //     }
+        return Ok(result.Value);
+    }
 
-    //     var itemExists = WatchListData.WatchList.Exists(listItem => listItem.CartoonId == item.CartoonId);
-    //     if (itemExists)
-    //     {
-    //         return Conflict("Item already exists");
-    //     }
+    [Authorize]
+    [HttpPost]
+    public async Task<ActionResult<WatchlistItemDto>> Post(AddWatchlistItemRequest item)
+    {
 
+        var userIdClaim = userManager.GetUserId(User);
 
-    //     // generate the ID based off its number in the list
-    //     var nextId = WatchListData.WatchList.Count == 0 ? 1 : WatchListData.WatchList.Max(item => item.Id) + 1;
-    //     var watchListItem = new WatchListItem
-    //     {
-    //         Id = nextId,
-    //         CartoonId = item.CartoonId,
-    //         Status = item.Status,
-    //         Rating = null,
-    //         NostalgiaRating = null,
-    //         Notes = null
-    //     };
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
 
-    //     WatchListData.WatchList.Add(watchListItem);
+        var result = await watchlistService.AddItem(userId, item);
 
-    //     return Ok(watchListItem.ToDto(cartoon));
-    // }
+        if (!result.IsSuccess)
+        {
+            return result.Error switch
+            {
+                ListError.AlreadyExists => Conflict("List item already exists"),
+                ListError.CartoonNotFound => NotFound("Cartoon doesn't Exist"),
+                ListError.InvalidStatus => BadRequest("Invalid Status"),
+                _ => StatusCode(500)
+            };
+        }
+
+        return Created("", result.Value);
+    }
 }

@@ -3,9 +3,9 @@ using CartoonList.Api.Entities;
 
 static class WatchlistItemExtensions
 {
-    public static WatchListItemDto ToDto(this WatchlistItem item, Cartoon cartoon)
+    public static WatchlistItemDto ToDto(this WatchlistItem item)
     {
-        return new(item.Id, item.CartoonId, cartoon.Name, item.Status, item.Rating, item.NostalgiaRating, item.Notes);
+        return new(item.CartoonId, item.Cartoon.Name, item.Status, item.Rating, item.NostalgiaRating, item.Notes);
     }
 
 }

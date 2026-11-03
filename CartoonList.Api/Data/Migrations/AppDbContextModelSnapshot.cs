@@ -130,9 +130,6 @@ namespace CartoonList.Api.Data.Migrations
                     b.Property<int>("CartoonId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("JoinedListAt")
                         .HasColumnType("timestamp with time zone");
 
