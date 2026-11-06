@@ -149,7 +149,12 @@ namespace CartoonList.Api.Data.Migrations
 
                     b.HasIndex("CartoonId");
 
-                    b.ToTable("WatchlistItems");
+                    b.ToTable("WatchlistItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_WatchlistItem_NostalgiaRating", "\"NostalgiaRating\" BETWEEN 1 AND 10");
+
+                            t.HasCheckConstraint("CK_WatchlistItem_Rating", "\"Rating\" BETWEEN 1 AND 10");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>

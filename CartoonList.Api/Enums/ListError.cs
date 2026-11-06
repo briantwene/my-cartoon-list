@@ -4,5 +4,6 @@ public enum ListError
     AlreadyExists,
     CartoonNotFound,
     ListItemNotFound,
-    InvalidStatus
+    InvalidStatus,
+    InvalidRating
 }

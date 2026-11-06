@@ -28,5 +28,13 @@ public class WatchlistItemConfiguration : IEntityTypeConfiguration<WatchlistItem
             .WithMany(cartoon => cartoon.Watchlists)
             .HasForeignKey(watchlist => watchlist.CartoonId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.ToTable(table =>
+        {
+            table.HasCheckConstraint("CK_WatchlistItem_Rating", "\"Rating\" BETWEEN 1 AND 10");
+            table.HasCheckConstraint("CK_WatchlistItem_NostalgiaRating", "\"NostalgiaRating\" BETWEEN 1 AND 10");
+        });
+
+
     }
 }

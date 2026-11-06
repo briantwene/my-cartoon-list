@@ -8,8 +8,6 @@ using CartoonList.Api.DTOs;
 using CartoonList.Api.Entities;
 using CartoonList.Api.Enums;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -63,4 +61,59 @@ public class WatchListController(IWatchlistService watchlistService, UserManager
 
         return Created("", result.Value);
     }
+
+    [Authorize]
+    [HttpPatch("{cartoonId}")]
+    public async Task<ActionResult<WatchlistItemDto>> Patch(int cartoonId, UpdateWatchlistItemRequest item)
+    {
+        var userIdCliam = userManager.GetUserId(User);
+
+        if (!Guid.TryParse(userIdCliam, out var userId))
+        {
+            return Unauthorized("Invalid User");
+        }
+
+        var result = await watchlistService.UpdateItem(userId, cartoonId, item);
+
+        if (!result.IsSuccess)
+        {
+            return result.Error switch
+            {
+                ListError.AlreadyExists => Conflict("List item already exists"),
+                ListError.CartoonNotFound => NotFound("Cartoon doesn't Exist"),
+                ListError.InvalidStatus => BadRequest("Invalid Status"),
+                ListError.InvalidRating => BadRequest("InvalidRating"),
+                _ => StatusCode(500)
+            };
+        }
+
+        return Ok(result.Value);
+    }
+
+    [Authorize]
+    [HttpDelete("{cartoonId}")]
+    public async Task<ActionResult> Delete(int cartoonId)
+    {
+        var userIdClaim = userManager.GetUserId(User);
+
+        if (!Guid.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized("Invalid User");
+        }
+
+        var result = await watchlistService.DeleteItem(userId, cartoonId);
+
+        if (!result.IsSuccess)
+        {
+            return result.Error switch
+            {
+                ListError.ListItemNotFound => NotFound("Item doesn't Exist"),
+                _ => StatusCode(500)
+            };
+        }
+
+        return NoContent();
+
+    }
+
 }
