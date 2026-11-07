@@ -122,6 +122,41 @@ namespace CartoonList.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("CartoonList.Api.Entities.WatchlistItem", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CartoonId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("JoinedListAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("NostalgiaRating")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "CartoonId");
+
+                    b.HasIndex("CartoonId");
+
+                    b.ToTable("WatchlistItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_WatchlistItem_NostalgiaRating", "\"NostalgiaRating\" BETWEEN 1 AND 10");
+
+                            t.HasCheckConstraint("CK_WatchlistItem_Rating", "\"Rating\" BETWEEN 1 AND 10");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -252,39 +287,23 @@ namespace CartoonList.Api.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("WatchListItem", b =>
+            modelBuilder.Entity("CartoonList.Api.Entities.WatchlistItem", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                    b.HasOne("CartoonList.Api.Entities.Cartoon", "Cartoon")
+                        .WithMany("Watchlists")
+                        .HasForeignKey("CartoonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.HasOne("CartoonList.Api.Entities.User", "User")
+                        .WithMany("Watchlist")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<int>("CartoonId")
-                        .HasColumnType("integer");
+                    b.Navigation("Cartoon");
 
-                    b.Property<int?>("NostalgiaRating")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("text");
-
-                    b.Property<int?>("Rating")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CartoonId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("WatchListItem");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -338,28 +357,14 @@ namespace CartoonList.Api.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WatchListItem", b =>
+            modelBuilder.Entity("CartoonList.Api.Entities.Cartoon", b =>
                 {
-                    b.HasOne("CartoonList.Api.Entities.Cartoon", "Cartoon")
-                        .WithMany()
-                        .HasForeignKey("CartoonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("CartoonList.Api.Entities.User", "User")
-                        .WithMany("WatchList")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Cartoon");
-
-                    b.Navigation("User");
+                    b.Navigation("Watchlists");
                 });
 
             modelBuilder.Entity("CartoonList.Api.Entities.User", b =>
                 {
-                    b.Navigation("WatchList");
+                    b.Navigation("Watchlist");
                 });
 #pragma warning restore 612, 618
         }

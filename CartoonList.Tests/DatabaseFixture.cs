@@ -6,7 +6,7 @@ using Npgsql;
 using Respawn;
 using Testcontainers.PostgreSql;
 
-public class CatalogueDatabaseFixture : IAsyncLifetime
+public class DatabaseFixture : IAsyncLifetime
 {
 
     private readonly PostgreSqlContainer _postgreSqlContainer = new PostgreSqlBuilder("postgres:18-alpine").Build();

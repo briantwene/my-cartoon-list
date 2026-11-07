@@ -1,16 +1,15 @@
 ﻿using CartoonList.Api.DTOs;
 using CartoonList.Api.Entities;
 using CartoonList.Api.Services;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+
 
 namespace CartoonList.Tests;
 
-public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>, IAsyncLifetime
+public class CatalogueServiceTests : IClassFixture<DatabaseFixture>, IAsyncLifetime
 {
 
-    private readonly CatalogueDatabaseFixture _fixture;
-    public CatalogueServiceTests(CatalogueDatabaseFixture fixture)
+    private readonly DatabaseFixture _fixture;
+    public CatalogueServiceTests(DatabaseFixture fixture)
     {
         _fixture = fixture;
     }
@@ -71,7 +70,7 @@ public class CatalogueServiceTests : IClassFixture<CatalogueDatabaseFixture>, IA
         await using var context = _fixture.CreateContext();
         var service = new CatalogueService(context);
 
-        // Act 
+        // Act
         var result = await service.GetCartoonById(-1);
         // Assert
         Assert.Null(result);

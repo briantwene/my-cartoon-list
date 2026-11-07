@@ -1,8 +1,8 @@
 using CartoonList.Api.Enums;
 
 namespace CartoonList.Api.DTOs;
-public record WatchListItemDto(
-    int Id,
+
+public record WatchlistItemDto(
     int CartoonId,
     string CartoonName,
     WatchStatus Status,

@@ -4,5 +4,5 @@ using Microsoft.AspNetCore.Identity;
 
 public class User : IdentityUser<Guid>
 {
-    public ICollection<WatchListItem> WatchList {get; set;} = [];
+    public ICollection<WatchlistItem> Watchlist {get; set;} = [];
 }

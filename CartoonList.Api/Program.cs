@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAuthorization();
 // Add other services to the container.
 builder.Services.AddScoped<ICatalogueService, CatalogueService>();
+builder.Services.AddScoped<IWatchlistService, WatchlistService>();
 
 builder.Services.AddControllers();
 var connectionString = builder.Configuration.GetConnectionString("CartoonListDB") ?? throw new InvalidOperationException("Connection string not found for database");
