@@ -11,7 +11,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-public class WatchListController(IWatchlistService watchlistService, UserManager<User> userManager) : BaseApiController
+[Authorize]
+public class WatchlistController(IWatchlistService watchlistService, UserManager<User> userManager) : BaseApiController
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<WatchlistItemDto>>> Get()
@@ -23,20 +24,10 @@ public class WatchListController(IWatchlistService watchlistService, UserManager
 
         var result = await watchlistService.GetList(userId);
 
-        if (!result.IsSuccess)
-        {
-            return result.Error switch
-            {
-                ListError.AlreadyExists => Conflict(),
-                ListError.CartoonNotFound => NotFound(),
-                _ => StatusCode(500)
-            };
-        }
-
         return Ok(result.Value);
     }
 
-    [Authorize]
+
     [HttpPost]
     public async Task<ActionResult<WatchlistItemDto>> Post(AddWatchlistItemRequest item)
     {
@@ -62,7 +53,7 @@ public class WatchListController(IWatchlistService watchlistService, UserManager
         return Created("", result.Value);
     }
 
-    [Authorize]
+
     [HttpPatch("{cartoonId}")]
     public async Task<ActionResult<WatchlistItemDto>> Patch(int cartoonId, UpdateWatchlistItemRequest item)
     {
@@ -79,10 +70,10 @@ public class WatchListController(IWatchlistService watchlistService, UserManager
         {
             return result.Error switch
             {
-                ListError.AlreadyExists => Conflict("List item already exists"),
                 ListError.CartoonNotFound => NotFound("Cartoon doesn't Exist"),
                 ListError.InvalidStatus => BadRequest("Invalid Status"),
                 ListError.InvalidRating => BadRequest("InvalidRating"),
+                ListError.ListItemNotFound => NotFound("List Item doesnt exist"),
                 _ => StatusCode(500)
             };
         }
@@ -90,7 +81,7 @@ public class WatchListController(IWatchlistService watchlistService, UserManager
         return Ok(result.Value);
     }
 
-    [Authorize]
+
     [HttpDelete("{cartoonId}")]
     public async Task<ActionResult> Delete(int cartoonId)
     {
