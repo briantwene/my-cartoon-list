@@ -11,7 +11,7 @@ namespace CartoonList.Api.Controllers;
 
 
 
-[Authorize]
+
 public class CartoonsController(ICatalogueService catalogueService) : BaseApiController
 {
 
