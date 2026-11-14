@@ -21,7 +21,7 @@ public class CatalogueService(AppDbContext db) : ICatalogueService
     {
         return await db.Cartoons
         .Where(c => EF.Functions.ILike(c.Name, $"%{title}%"))
-        .Select(c => new CartoonDto(c.Id, c.ProviderId, c.Name, c.PosterUrl, c.Network, c.Year, c.Description))
+        .Select(c => new CartoonDto(c.Id, c.Name, c.PosterUrl, c.Network, c.Year, c.Description))
         .ToListAsync();
 
     }
