@@ -10,7 +10,7 @@ public record TvMazeSearchResult (
 );
 
 
-public record TvMazeShowImage(string? Medium);
+public record TvMazeShowImage(string? Original);
 public record TvMazeNetwork(string? Name);
 
 public record TvMazeShow (

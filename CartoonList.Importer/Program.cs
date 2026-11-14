@@ -100,7 +100,7 @@ class Program
                     Network = cartoon.Show.Network?.Name,
                     Description = cartoon.Show.Summary,
                     Year = cartoon.Show.Premiered?.Year,
-                    PosterUrl = cartoon.Show.Image?.Medium,
+                    PosterUrl = cartoon.Show.Image?.Original,
 
                 });
             }
