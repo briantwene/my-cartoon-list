@@ -11,7 +11,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<ICatalogueService, CatalogueService>();
 builder.Services.AddScoped<IWatchlistService, WatchlistService>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 var connectionString = builder.Configuration.GetConnectionString("CartoonListDB") ?? throw new InvalidOperationException("Connection string not found for database");
 
 // Add EF Core
@@ -27,6 +27,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
 });
 
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "x-XSRF-TOKEN";
+});
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -40,10 +45,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseCors(setting => setting.AllowAnyHeader().AllowAnyMethod().WithOrigins("http://localhost:5173", "https://localhost:5173"));
+app.UseCors(setting => setting.AllowCredentials().AllowAnyHeader().AllowAnyMethod().WithOrigins("http://localhost:5173", "https://localhost:5173"));
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 
 app.MapControllers();
 app.MapGroup("/api/auth").MapIdentityApi<User>();
