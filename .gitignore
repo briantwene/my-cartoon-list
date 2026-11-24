@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 API/appsettings.json
 API/dingle.db*
 *.pem
+
+# Other
+TODO.md
