@@ -482,6 +482,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-API/appsettings.json
-API/dingle.db*
 *.pem
+
+# Other
+TODO.md

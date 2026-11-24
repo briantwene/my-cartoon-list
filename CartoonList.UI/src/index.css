@@ -1,4 +1,41 @@
 @import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "midnight-nostalgia";
+  default: false;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: #0c1024;
+  --color-base-200: #182044;
+  --color-base-300: #242044;
+  --color-base-content: #f8fafc;
+  --color-primary: #a855f7;
+  --color-primary-content: #0c1024;
+  --color-secondary: #38bdf8;
+  --color-secondary-content: #0c1024;
+  --color-accent: #2dd4bf;
+  --color-accent-content: #0c1024;
+  --color-neutral: #182044;
+  --color-neutral-content: #b6bbd1;
+  --color-info: #38bdf8;
+  --color-info-content: #0c1024;
+  --color-success: #34d399;
+  --color-success-content: #0c1024;
+  --color-warning: #fbbf24;
+  --color-warning-content: #0c1024;
+  --color-error: #fb7185;
+  --color-error-content: #0c1024;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.3125rem;
+  --size-field: 0.3125rem;
+  --border: 2px;
+  --depth: 1;
+  --noise: 0;
+}
+
 
 @theme {
   --color-brand-background: #0c1024;

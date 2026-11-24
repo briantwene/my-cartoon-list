@@ -7,6 +7,7 @@ import {
 import type { Cartoon } from "./types";
 import CartoonCard from "./components/CartoonCard";
 import { Search } from "lucide-react";
+import PageContainer from "./components/PageContainer";
 
 function CataloguePage() {
   const cartoons: Cartoon[] = useLoaderData();
@@ -19,7 +20,7 @@ function CataloguePage() {
   const hasCartoons = cartoons.length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col py-8 gap-8">
+    <PageContainer>
       <section className="flex flex-col gap-4">
         <h1 className="text-2xl">Search</h1>
         <Form className="flex items-center gap-4" method="get">
@@ -64,7 +65,7 @@ function CataloguePage() {
           ))}
         </section>
       )}
-    </div>
+    </PageContainer>
   );
 }
 
