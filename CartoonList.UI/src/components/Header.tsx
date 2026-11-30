@@ -1,5 +1,5 @@
-import { Form, Link, NavLink } from "react-router";
-import type { UserInfoResponse } from "../features/auth/types";
+import { Form, Link, NavLink } from 'react-router';
+import type { UserInfoResponse } from '../features/auth/types';
 
 type HeaderProps = {
   user: UserInfoResponse | null;

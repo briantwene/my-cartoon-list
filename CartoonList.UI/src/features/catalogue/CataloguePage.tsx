@@ -1,21 +1,16 @@
-import {
-  Form,
-  useLoaderData,
-  useNavigation,
-  useSearchParams
-} from "react-router";
-import type { Cartoon } from "./types";
-import CartoonCard from "./components/CartoonCard";
-import { Search } from "lucide-react";
-import PageContainer from "./components/PageContainer";
+import { Form, useLoaderData, useNavigation, useSearchParams } from 'react-router';
+import type { Cartoon } from './types';
+import CartoonCard from './components/CartoonCard';
+import { Search } from 'lucide-react';
+import PageContainer from './components/PageContainer';
 
 function CataloguePage() {
   const cartoons: Cartoon[] = useLoaderData();
   const [searchParams] = useSearchParams();
   const navigation = useNavigation();
 
-  const isLoading = navigation.state === "loading";
-  const title = searchParams.get("title") ?? "";
+  const isLoading = navigation.state === 'loading';
+  const title = searchParams.get('title') ?? '';
 
   const hasCartoons = cartoons.length > 0;
 
@@ -47,7 +42,7 @@ function CataloguePage() {
             disabled={isLoading}
             className="rounded-md bg-brand-primary px-4 py-2 font-medium text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-wait disabled:opacity-60"
           >
-            {isLoading ? "Searching..." : "Search"}
+            {isLoading ? 'Searching...' : 'Search'}
           </button>
         </Form>
       </section>

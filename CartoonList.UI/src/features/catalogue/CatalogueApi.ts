@@ -1,10 +1,10 @@
-import type { Cartoon } from "./types";
+import type { Cartoon } from './types';
 
 export async function getCartoons(title?: string): Promise<Cartoon[]> {
-  const url = new URL("http://localhost:5068/api/cartoons");
+  const url = new URL('http://localhost:5068/api/cartoons');
 
   if (title != undefined) {
-    url.searchParams.set("title", title);
+    url.searchParams.set('title', title);
   }
   const response = await fetch(url);
   if (!response.ok) {

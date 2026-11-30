@@ -1,8 +1,8 @@
 export interface Cartoon {
-    id: number;
-    name: string;
-    posterUrl: string | null;
-    description: string | null;
-    network: string | null;
-    year: number;
+  id: number;
+  name: string;
+  posterUrl: string | null;
+  description: string | null;
+  network: string | null;
+  year: number;
 }
