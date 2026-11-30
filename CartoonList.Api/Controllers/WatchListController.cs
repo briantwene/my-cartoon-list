@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 [Authorize]
+[AutoValidateAntiforgeryToken]
 public class WatchlistController(IWatchlistService watchlistService, UserManager<User> userManager) : BaseApiController
 {
     [HttpGet]

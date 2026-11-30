@@ -1,12 +1,12 @@
-import { Form, useActionData, useNavigation } from "react-router";
-import PageContainer from "../catalogue/components/PageContainer";
-import type { loginAction } from "./authActions";
+import { Form, useActionData, useNavigation } from 'react-router';
+import PageContainer from '../catalogue/components/PageContainer';
+import type { loginAction } from './authActions';
 
 function LoginPage() {
   const actionData = useActionData<typeof loginAction>();
   const navigation = useNavigation();
 
-  const isLoading = navigation.state === "submitting";
+  const isLoading = navigation.state === 'submitting';
   return (
     <PageContainer>
       <div className="flex-1 flex flex-col justify-center items-center gap-6">
@@ -46,17 +46,11 @@ function LoginPage() {
               required
             />
             {actionData?.fieldErrors?.password && (
-              <p className="label text-error">
-                {actionData.fieldErrors.password}
-              </p>
+              <p className="label text-error">{actionData.fieldErrors.password}</p>
             )}
 
-            <button
-              disabled={isLoading}
-              type="submit"
-              className="btn btn-neutral mt-4"
-            >
-              {isLoading ? "Logging In..." : "Login"}
+            <button disabled={isLoading} type="submit" className="btn btn-neutral mt-4">
+              {isLoading ? 'Logging In...' : 'Login'}
             </button>
           </fieldset>
         </Form>

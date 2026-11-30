@@ -1,5 +1,274 @@
+import { Link, useFetcher, useLoaderData } from "react-router";
+import type { myListLoader } from "./watchlistLoaders";
+import PageContainer from "../catalogue/components/PageContainer";
+import WatchlistItemRow from "./components/WatchlistItemRow";
+import type { WatchlistItem } from "./types";
+import { useEffect, useRef, useState } from "react";
+import { watchStatusLabels } from "./WatchStatusLabels";
+import type { deleteItemAction, updateItemAction } from "./watchlistActions";
+
 function MyListPage() {
-  return <div>MyListPage</div>;
+  const items = useLoaderData<typeof myListLoader>();
+  const [editingItem, setEditingItem] = useState<WatchlistItem | null>(null);
+  const [deletingItem, setDeletingItem] = useState<WatchlistItem | null>(null);
+  const updateModalRef = useRef<HTMLDialogElement>(null);
+  const updateFormRef = useRef<HTMLFormElement>(null);
+  const updateFetcher = useFetcher<typeof updateItemAction>();
+  const deleteFetcher = useFetcher<typeof deleteItemAction>();
+
+  const { reset: resetUpdateFetcher } = updateFetcher;
+  const { reset: resetDeleteFetcher } = deleteFetcher;
+
+  const deleteFormRef = useRef<HTMLFormElement>(null);
+  const deleteModalRef = useRef<HTMLDialogElement>(null);
+
+  const openEditModal = (item: WatchlistItem) => {
+    setEditingItem(item);
+    updateModalRef.current?.showModal();
+  };
+
+  const openDeleteModal = (item: WatchlistItem) => {
+    setDeletingItem(item);
+    deleteModalRef.current?.showModal();
+  };
+
+  const closeDeleteModal = () => {
+    deleteModalRef.current?.close();
+    deleteFormRef.current?.reset();
+    deleteFetcher.reset();
+  };
+
+  const closeUpdateModal = () => {
+    updateModalRef.current?.close();
+    updateFormRef.current?.reset();
+    updateFetcher.reset();
+  };
+
+  const isSaving = updateFetcher.state != "idle";
+  const isDeleting = deleteFetcher.state != "idle";
+
+  useEffect(() => {
+    if (updateFetcher.state === "idle" && updateFetcher.data?.success) {
+      updateModalRef.current?.close();
+      updateFormRef.current?.reset();
+      resetUpdateFetcher();
+    }
+
+    if (deleteFetcher.state === "idle" && deleteFetcher.data?.success) {
+      deleteModalRef.current?.close();
+      deleteFormRef.current?.reset();
+      resetDeleteFetcher();
+    }
+  }, [
+    updateFetcher.state,
+    updateFetcher.data,
+    deleteFetcher.state,
+    deleteFetcher.data,
+    resetDeleteFetcher,
+    resetUpdateFetcher
+  ]);
+
+  return (
+    <PageContainer>
+      <section>My List</section>
+      <section>filters here</section>
+
+      {items.length === 0 ? (
+        <div className="text-center py-12">
+          <h2 className="text-xl font-semibold">Your list is empty</h2>
+          <p className="text-brand-muted mt-2">
+            Start exploring and add some animated series to your list.
+          </p>
+          <Link to="/search" className="btn btn-primary mt-4">
+            Browse catalogue
+          </Link>
+        </div>
+      ) : (
+        <ul className="list">
+          {items.map((item) => (
+            <WatchlistItemRow
+              key={item.cartoonId}
+              item={item}
+              onEdit={() => openEditModal(item)}
+              onDelete={() => openDeleteModal(item)}
+            />
+          ))}
+        </ul>
+      )}
+
+      <dialog
+        ref={deleteModalRef}
+        onClose={() => {
+          deleteFormRef.current?.reset();
+          deleteFetcher.reset();
+        }}
+        className="modal"
+      >
+        <div className="modal-box">
+          <p>
+            Are you sure you want to remove <b>{deletingItem?.cartoonName}</b>?
+          </p>
+          {deleteFetcher.data?.success === false &&
+            deleteFetcher.data.errorType === "submission" && (
+              <p className="text-error">{deleteFetcher.data.submissionError}</p>
+            )}
+          <div className="modal-action">
+            <deleteFetcher.Form
+              key={deletingItem?.cartoonId}
+              ref={deleteFormRef}
+              method="DELETE"
+              action={`/my-list/${deletingItem?.cartoonId}/delete`}
+            >
+              <button
+                disabled={isDeleting}
+                className="btn btn-primary"
+                type="submit"
+              >
+                {isDeleting ? "Deleting..." : "Yes"}
+              </button>
+            </deleteFetcher.Form>
+            <button className="btn" onClick={closeDeleteModal}>
+              No
+            </button>
+          </div>
+        </div>
+      </dialog>
+      <dialog
+        ref={updateModalRef}
+        className="modal"
+        onClose={() => {
+          updateFormRef.current?.reset();
+          updateFetcher.reset();
+        }}
+      >
+        <div className="modal-box text-brand-text flex flex-col gap-2">
+          <h1 className="text-xl font-semibold">Edit Cartoon</h1>
+
+          <updateFetcher.Form
+            ref={updateFormRef}
+            key={editingItem?.cartoonId}
+            method="patch"
+            action={`/my-list/${editingItem?.cartoonId}/update`}
+          >
+            <fieldset className="fieldset">
+              <label className="label">Name</label>
+              <div className="font-semibold">{editingItem?.cartoonName}</div>
+            </fieldset>
+
+            <fieldset className="fieldset">
+              <label htmlFor="status" className="label">
+                Watch status
+              </label>
+              <select
+                id="status"
+                name="status"
+                className="select w-full"
+                defaultValue={editingItem?.status}
+              >
+                {Object.entries(watchStatusLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              {updateFetcher.data?.success === false &&
+                updateFetcher.data.errorType === "validation" && (
+                  <p className="text-error">
+                    {updateFetcher.data.fieldErrors.status}
+                  </p>
+                )}
+            </fieldset>
+
+            <fieldset className="fieldset">
+              <label htmlFor="rating" className="label">
+                Rating
+              </label>
+              <input
+                type="number"
+                id="rating"
+                name="rating"
+                className="input w-full"
+                max={10}
+                min={1}
+                defaultValue={editingItem?.rating ?? ""}
+              />
+              {updateFetcher.data?.success === false &&
+                updateFetcher.data.errorType === "validation" && (
+                  <p className="text-error">
+                    {updateFetcher.data.fieldErrors.rating}
+                  </p>
+                )}
+            </fieldset>
+
+            <fieldset className="fieldset">
+              <label htmlFor="nostalgiaRating" className="label">
+                Nostalgia Rating
+              </label>
+              <input
+                type="number"
+                id="nostalgiaRating"
+                name="nostalgiaRating"
+                className="input w-full"
+                max={10}
+                min={1}
+                defaultValue={editingItem?.nostalgiaRating ?? ""}
+              />
+              {updateFetcher.data?.success === false &&
+                updateFetcher.data.errorType === "validation" && (
+                  <p className="text-error">
+                    {updateFetcher.data.fieldErrors.nostalgiaRating}
+                  </p>
+                )}
+            </fieldset>
+
+            <fieldset className="fieldset">
+              <label htmlFor="notes" className="label">
+                Notes
+              </label>
+              <textarea
+                id="notes"
+                name="notes"
+                className="textarea w-full"
+                defaultValue={editingItem?.notes ?? ""}
+              />
+
+              {updateFetcher.data?.success === false &&
+                updateFetcher.data.errorType === "validation" && (
+                  <p className="text-error">
+                    {updateFetcher.data.fieldErrors.notes}
+                  </p>
+                )}
+            </fieldset>
+
+            {updateFetcher.data?.success === false &&
+              updateFetcher.data.errorType === "submission" && (
+                <p className="text-error">
+                  {updateFetcher.data.submissionError}
+                </p>
+              )}
+
+            <div className="modal-action">
+              <button
+                disabled={isSaving}
+                type="button"
+                className="btn"
+                onClick={closeUpdateModal}
+              >
+                Cancel
+              </button>
+              <button
+                disabled={isSaving}
+                type="submit"
+                className="btn btn-primary"
+              >
+                {updateFetcher.state != "idle" ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </updateFetcher.Form>
+        </div>
+      </dialog>
+    </PageContainer>
+  );
 }
 
 export default MyListPage;

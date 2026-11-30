@@ -1,4 +1,4 @@
-import { getCurrentYear } from "../lib/GetCurrentYear";
+import { getCurrentYear } from '../lib/GetCurrentYear';
 
 function Footer() {
   return (

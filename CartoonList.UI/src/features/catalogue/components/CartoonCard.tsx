@@ -1,6 +1,6 @@
-import { useState } from "react";
-import PosterPlaceholder from "../../../components/PosterPlaceholder";
-import type { Cartoon } from "../types";
+import { useState } from 'react';
+import PosterPlaceholder from '../../../components/PosterPlaceholder';
+import type { Cartoon } from '../types';
 
 type CartoonCardProps = {
   cartoon: Cartoon;
@@ -9,9 +9,7 @@ type CartoonCardProps = {
 function CartoonCard({ cartoon }: CartoonCardProps) {
   const [loadFailed, setLoadFailed] = useState(false);
 
-  const metadata = [cartoon.year, cartoon.network]
-    .filter((value) => value != null)
-    .join(" - ");
+  const metadata = [cartoon.year, cartoon.network].filter((value) => value != null).join(' - ');
 
   return (
     <article className="flex flex-col gap-2">
