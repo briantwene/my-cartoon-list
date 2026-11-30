@@ -9,11 +9,12 @@ public class WatchlistService(AppDbContext db) : IWatchlistService
 
     public async Task<Result<IReadOnlyList<WatchlistItemDto>>> GetList(Guid userId)
     {
-        var items = await db.WatchlistItems.Where(item => item.UserId == userId)
+        var items = await db.WatchlistItems.Include(item => item.Cartoon).Where(item => item.UserId == userId)
             .Select(item => new WatchlistItemDto(
                 item.CartoonId,
                 item.Cartoon.Name,
                 item.Status,
+                item.Cartoon.PosterUrl,
                 item.Rating,
                 item.NostalgiaRating,
                 item.Notes

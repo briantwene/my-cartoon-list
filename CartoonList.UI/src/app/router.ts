@@ -5,12 +5,19 @@ import Home from "./Home";
 import MyListPage from "../features/watchlist/MyListPage";
 import { getCartoons } from "../features/catalogue/CatalogueApi";
 import LoginPage from "../features/auth/LoginPage";
-import { loginAction, logoutAction, registerAction } from "../features/auth/authActions";
-import { protectedLoader } from "./ProtectedLoader";
+import {
+  loginAction,
+  logoutAction,
+  registerAction
+} from "../features/auth/authActions";
 import { getCurrentUser } from "../features/auth/authApi";
 import RegisterPage from "../features/auth/RegisterPage";
 import AppErrorBoundary from "./AppErrorBoundary";
-
+import { myListLoader } from "../features/watchlist/watchlistLoaders";
+import {
+  deleteItemAction,
+  updateItemAction
+} from "../features/watchlist/watchlistActions";
 
 export const router = createBrowserRouter([
   {
@@ -18,7 +25,6 @@ export const router = createBrowserRouter([
     Component: MainLayout,
     ErrorBoundary: AppErrorBoundary,
     loader: async () => {
-
       const user = await getCurrentUser();
 
       return user;
@@ -34,18 +40,23 @@ export const router = createBrowserRouter([
           return getCartoons(title);
         }
       },
-      { path: "my-list", Component: MyListPage, loader: protectedLoader },
+      {
+        path: "my-list",
+        Component: MyListPage,
+        loader: myListLoader
+      },
+      { path: "my-list/:cartoonId/update", action: updateItemAction },
+      { path: "my-list/:cartoonId/delete", action: deleteItemAction },
       {
         path: "login",
         Component: LoginPage,
         loader: async () => {
-          const user = await getCurrentUser()
+          const user = await getCurrentUser();
 
           if (user) {
-            throw redirect("/");
+            return redirect("/");
           }
           return null;
-
         },
         action: loginAction
       },
@@ -55,6 +66,6 @@ export const router = createBrowserRouter([
         action: logoutAction,
         loader: () => redirect("/")
       }
-    ],
+    ]
   }
 ]);
