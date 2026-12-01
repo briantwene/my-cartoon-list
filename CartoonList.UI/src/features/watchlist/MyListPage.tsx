@@ -1,6 +1,6 @@
 import { Link, useFetcher, useLoaderData } from "react-router";
 import type { myListLoader } from "./watchlistLoaders";
-import PageContainer from "../catalogue/components/PageContainer";
+import PageContainer from "../../components/PageContainer";
 import WatchlistItemRow from "./components/WatchlistItemRow";
 import type { WatchlistItem } from "./types";
 import { useEffect, useRef, useState } from "react";

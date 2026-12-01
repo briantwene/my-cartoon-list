@@ -3,7 +3,6 @@ import MainLayout from "./MainLayout";
 import CataloguePage from "../features/catalogue/CataloguePage";
 import Home from "./Home";
 import MyListPage from "../features/watchlist/MyListPage";
-import { getCartoons } from "../features/catalogue/CatalogueApi";
 import LoginPage from "../features/auth/LoginPage";
 import {
   loginAction,
@@ -18,6 +17,12 @@ import {
   deleteItemAction,
   updateItemAction
 } from "../features/watchlist/watchlistActions";
+import {
+  cartoonDetailsLoader,
+  catalogueLoader
+} from "../features/catalogue/catalogueLoaders";
+import CartoonDetailsPage from "../features/catalogue/CartoonDetailsPage";
+import CartoonDetailsErrorBoundary from "../features/catalogue/CartoonDetailsErrorBoundary";
 
 export const router = createBrowserRouter([
   {
@@ -34,11 +39,13 @@ export const router = createBrowserRouter([
       {
         path: "search",
         Component: CataloguePage,
-        loader: async ({ request }) => {
-          const url = new URL(request.url);
-          const title = url.searchParams.get("title") ?? undefined;
-          return getCartoons(title);
-        }
+        loader: catalogueLoader
+      },
+      {
+        path: "catalogue/:cartoonId",
+        Component: CartoonDetailsPage,
+        loader: cartoonDetailsLoader,
+        ErrorBoundary: CartoonDetailsErrorBoundary
       },
       {
         path: "my-list",
