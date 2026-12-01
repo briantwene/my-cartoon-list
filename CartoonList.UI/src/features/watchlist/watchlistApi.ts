@@ -1,6 +1,10 @@
 import { ApiError } from "../../utils/ApiError";
 import { createAntiForgeryToken } from "../auth/authApi";
-import type { UpdateWatchlistRequest, WatchlistItem } from "./types";
+import type {
+  UpdateWatchlistRequest,
+  WatchlistItem,
+  WatchStatus
+} from "./watchlist.types";
 
 export async function getWatchlist(): Promise<WatchlistItem[]> {
   const url = new URL("http://localhost:5068/api/watchlist");
@@ -60,6 +64,34 @@ export async function deleteWatchlistItem(cartoonId: number): Promise<void> {
     method: "DELETE",
     credentials: "include",
     headers
+  });
+
+  const response = await fetch(request);
+
+  if (!response.ok) {
+    const errorMessage: string = await response.text();
+    throw new ApiError(response.status, errorMessage);
+  }
+}
+
+export async function addWatchlistItem(
+  cartoonId: number,
+  watchStatus: WatchStatus
+) {
+  const url = new URL(`http://localhost:5068/api/watchlist/`);
+  const xsrfToken = await createAntiForgeryToken();
+  const headers = new Headers();
+  headers.append("X-XSRF-TOKEN", xsrfToken);
+  headers.append("Content-Type", "application/json");
+
+  const request = new Request(url, {
+    method: "POST",
+    credentials: "include",
+    headers,
+    body: JSON.stringify({
+      cartoonId,
+      watchStatus
+    })
   });
 
   const response = await fetch(request);

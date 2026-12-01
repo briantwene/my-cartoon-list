@@ -14,6 +14,7 @@ import RegisterPage from "../features/auth/RegisterPage";
 import AppErrorBoundary from "./AppErrorBoundary";
 import { myListLoader } from "../features/watchlist/watchlistLoaders";
 import {
+  addItemAction,
   deleteItemAction,
   updateItemAction
 } from "../features/watchlist/watchlistActions";
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
         loader: cartoonDetailsLoader,
         ErrorBoundary: CartoonDetailsErrorBoundary
       },
+      { path: "catalogue/:cartoonId/add", action: addItemAction },
       {
         path: "my-list",
         Component: MyListPage,

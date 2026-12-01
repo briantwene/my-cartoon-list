@@ -2,7 +2,7 @@ import { Link, useFetcher, useLoaderData } from "react-router";
 import type { myListLoader } from "./watchlistLoaders";
 import PageContainer from "../../components/PageContainer";
 import WatchlistItemRow from "./components/WatchlistItemRow";
-import type { WatchlistItem } from "./types";
+import type { WatchlistItem } from "./watchlist.types";
 import { useEffect, useRef, useState } from "react";
 import { watchStatusLabels } from "./WatchStatusLabels";
 import type { deleteItemAction, updateItemAction } from "./watchlistActions";
