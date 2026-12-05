@@ -24,17 +24,15 @@ import {
 } from "../features/catalogue/catalogueLoaders";
 import CartoonDetailsPage from "../features/catalogue/CartoonDetailsPage";
 import CartoonDetailsErrorBoundary from "../features/catalogue/CartoonDetailsErrorBoundary";
+import { loadCurrentUser } from "../features/auth/authLoaders";
 
 export const router = createBrowserRouter([
   {
+    id: "root",
     path: "/",
     Component: MainLayout,
     ErrorBoundary: AppErrorBoundary,
-    loader: async () => {
-      const user = await getCurrentUser();
-
-      return user;
-    },
+    loader: loadCurrentUser,
     children: [
       { index: true, Component: Home },
       {

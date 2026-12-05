@@ -116,7 +116,7 @@ export async function updateItemAction({
     );
   }
 
-  const notes = notesValue === "" ? null : String(notesValue);
+  const notes = notesValue === "" ? null : (notesValue?.toString() ?? null);
 
   // Construct API payload
   const payload: UpdateWatchlistRequest = {
@@ -188,7 +188,7 @@ export async function addItemAction({ request, params }: ActionFunctionArgs) {
   const cartoonId = Number(params.cartoonId);
   const formData = await request.formData();
 
-  const status = formData.get("watchStatus");
+  const status = formData.get("status");
 
   const watchStatus =
     typeof status === "string" && isWatchStatus(status) ? status : null;
@@ -207,7 +207,7 @@ export async function addItemAction({ request, params }: ActionFunctionArgs) {
     return data(
       {
         success: false,
-        submissionError: "Invalid cartoon ID."
+        submissionError: "Invalid status"
       } satisfies AddItemActionResult,
       { status: 400 }
     );

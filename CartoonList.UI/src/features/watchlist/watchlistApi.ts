@@ -22,6 +22,24 @@ export async function getWatchlist(): Promise<WatchlistItem[]> {
   return results;
 }
 
+export async function getWatchlistItem(
+  cartoonId: number
+): Promise<WatchlistItem> {
+  const url = new URL(`http://localhost:5068/api/watchlist/${cartoonId}`);
+
+  const request = new Request(url, { credentials: "include" });
+
+  const response = await fetch(request);
+
+  if (!response.ok) {
+    const errorMessage = await response.text();
+    throw new ApiError(response.status, errorMessage);
+  }
+
+  const result: WatchlistItem = await response.json();
+  return result;
+}
+
 export async function updateWatchlistItem(
   cartoonId: number,
   payload: UpdateWatchlistRequest
@@ -90,7 +108,7 @@ export async function addWatchlistItem(
     headers,
     body: JSON.stringify({
       cartoonId,
-      watchStatus
+      status: watchStatus
     })
   });
 
