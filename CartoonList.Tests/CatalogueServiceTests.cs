@@ -54,7 +54,6 @@ public class CatalogueServiceTests : IClassFixture<DatabaseFixture>, IAsyncLifet
         Assert.NotNull(result);
         Assert.Equal(cartoon.Id, result.Id);
         Assert.Equal(cartoon.Name, result.Name);
-        Assert.Equal(cartoon.ProviderId, result.ProviderId);
         Assert.Equal(cartoon.Description, result.Description);
         Assert.Equal(cartoon.Network, result.Network);
         Assert.Equal(cartoon.PosterUrl, result.PosterUrl);

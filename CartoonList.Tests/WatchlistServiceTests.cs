@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using CartoonList.Api.DTOs;
 using CartoonList.Api.Entities;
 using CartoonList.Api.Enums;
@@ -745,6 +746,70 @@ public class WatchlistServiceTests : IClassFixture<DatabaseFixture>, IAsyncLifet
         var userAItemExists = await assertContext.WatchlistItems.AnyAsync(item => item.UserId == userA.Id && item.CartoonId == cartoon.Id);
         Assert.True(cartoonExists);
         Assert.True(userAItemExists);
+    }
+
+    [Fact]
+    public async Task GetItem_WhenUserHasItem()
+    {
+        // Arrange
+        var user = CreateTestUser();
+        var cartoon = CreateTestCartoon();
+
+        await using var context = _fixture.CreateContext();
+
+        context.Users.Add(user);
+        context.Cartoons.Add(cartoon);
+
+        await context.SaveChangesAsync();
+
+        var testWatchlistItem = new WatchlistItem()
+        {
+            UserId = user.Id,
+            CartoonId = cartoon.Id,
+            Status = WatchStatus.Watching
+        };
+
+        context.WatchlistItems.Add(testWatchlistItem);
+
+        await context.SaveChangesAsync();
+
+        await using var serviceContext = _fixture.CreateContext();
+        var watchlistService = new WatchlistService(serviceContext);
+
+        // act
+        var result = await watchlistService.GetItem(user.Id, cartoon.Id);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+
+        Assert.Equal(cartoon.Id, result.Value.CartoonId);
+        Assert.Equal(WatchStatus.Watching, result.Value.Status);
+    }
+
+    [Fact]
+    public async Task GetItem_WhenItemDoesntExist()
+    {
+        // Arrange
+        var user = CreateTestUser();
+        var cartoon = CreateTestCartoon();
+
+        await using var context = _fixture.CreateContext();
+
+        context.Users.Add(user);
+        context.Cartoons.Add(cartoon);
+
+        await context.SaveChangesAsync();
+
+        await using var serviceContext = _fixture.CreateContext();
+        var watchlistService = new WatchlistService(serviceContext);
+
+        // act
+        var result = await watchlistService.GetItem(user.Id, cartoon.Id);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Value);
     }
     private static User CreateTestUser()
     {

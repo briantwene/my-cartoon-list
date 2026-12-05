@@ -1,7 +1,9 @@
+using System.Text.Json.Serialization;
 using CartoonList.Api.Enums;
 
 namespace CartoonList.Api.DTOs;
+
 public record AddWatchlistItemRequest(
-    int CartoonId,
-    WatchStatus Status
+    [property: JsonRequired] int CartoonId,
+    [property: JsonRequired] WatchStatus Status
 );
