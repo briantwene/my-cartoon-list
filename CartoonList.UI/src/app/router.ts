@@ -3,7 +3,6 @@ import MainLayout from "./MainLayout";
 import CataloguePage from "../features/catalogue/CataloguePage";
 import Home from "./Home";
 import MyListPage from "../features/watchlist/MyListPage";
-import { getCartoons } from "../features/catalogue/CatalogueApi";
 import LoginPage from "../features/auth/LoginPage";
 import {
   loginAction,
@@ -15,31 +14,39 @@ import RegisterPage from "../features/auth/RegisterPage";
 import AppErrorBoundary from "./AppErrorBoundary";
 import { myListLoader } from "../features/watchlist/watchlistLoaders";
 import {
+  addItemAction,
   deleteItemAction,
   updateItemAction
 } from "../features/watchlist/watchlistActions";
+import {
+  cartoonDetailsLoader,
+  catalogueLoader
+} from "../features/catalogue/catalogueLoaders";
+import CartoonDetailsPage from "../features/catalogue/CartoonDetailsPage";
+import CartoonDetailsErrorBoundary from "../features/catalogue/CartoonDetailsErrorBoundary";
+import { loadCurrentUser } from "../features/auth/authLoaders";
 
 export const router = createBrowserRouter([
   {
+    id: "root",
     path: "/",
     Component: MainLayout,
     ErrorBoundary: AppErrorBoundary,
-    loader: async () => {
-      const user = await getCurrentUser();
-
-      return user;
-    },
+    loader: loadCurrentUser,
     children: [
       { index: true, Component: Home },
       {
         path: "search",
         Component: CataloguePage,
-        loader: async ({ request }) => {
-          const url = new URL(request.url);
-          const title = url.searchParams.get("title") ?? undefined;
-          return getCartoons(title);
-        }
+        loader: catalogueLoader
       },
+      {
+        path: "catalogue/:cartoonId",
+        Component: CartoonDetailsPage,
+        loader: cartoonDetailsLoader,
+        ErrorBoundary: CartoonDetailsErrorBoundary
+      },
+      { path: "catalogue/:cartoonId/add", action: addItemAction },
       {
         path: "my-list",
         Component: MyListPage,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { WatchlistItem } from "../types";
+import type { WatchlistItem } from "../watchlist.types";
 import { watchStatusLabels } from "../WatchStatusLabels";
 import PosterPlaceholder from "../../../components/PosterPlaceholder";
 

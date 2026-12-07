@@ -4,7 +4,7 @@ using CartoonList.Api.Data;
 using CartoonList.Api.DTOs;
 using Microsoft.EntityFrameworkCore;
 
-// Responsiblity of this class is to handle business logic with the Catalogue featurev
+// Responsiblity of this class is to handle business logic with the Catalogue feature
 public class CatalogueService(AppDbContext db) : ICatalogueService
 {
     public async Task<CartoonDto?> GetCartoonById(int id)

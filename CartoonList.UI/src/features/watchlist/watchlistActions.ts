@@ -3,10 +3,14 @@ import type {
   WatchStatus,
   UpdateWatchlistRequest,
   WatchlistItem
-} from "./types";
+} from "./watchlist.types";
 import { watchStatusLabels } from "./WatchStatusLabels";
 import { ApiError } from "../../utils/ApiError";
-import { deleteWatchlistItem, updateWatchlistItem } from "./watchlistApi";
+import {
+  addWatchlistItem,
+  deleteWatchlistItem,
+  updateWatchlistItem
+} from "./watchlistApi";
 
 function isWatchStatus(value: string): value is WatchStatus {
   return Object.hasOwn(watchStatusLabels, value);
@@ -32,6 +36,12 @@ type UpdateItemActionResult =
 type DeleteItemActionResult =
   | { success: true }
   | { success: false; errorType: "submission"; submissionError: string };
+
+type AddItemActionResult =
+  | {
+      success: true;
+    }
+  | { success: false; submissionError: string };
 
 const isValidRating = (value: number | null) =>
   value === null || (Number.isInteger(value) && value >= 1 && value <= 10);
@@ -106,7 +116,7 @@ export async function updateItemAction({
     );
   }
 
-  const notes = notesValue === "" ? null : String(notesValue);
+  const notes = notesValue === "" ? null : (notesValue?.toString() ?? null);
 
   // Construct API payload
   const payload: UpdateWatchlistRequest = {
@@ -166,6 +176,53 @@ export async function deleteItemAction({ params }: ActionFunctionArgs) {
           errorType: "submission",
           submissionError: error.message
         },
+        { status: error.status }
+      );
+    }
+
+    throw error;
+  }
+}
+
+export async function addItemAction({ request, params }: ActionFunctionArgs) {
+  const cartoonId = Number(params.cartoonId);
+  const formData = await request.formData();
+
+  const status = formData.get("status");
+
+  const watchStatus =
+    typeof status === "string" && isWatchStatus(status) ? status : null;
+
+  if (!Number.isInteger(cartoonId) || cartoonId <= 0) {
+    return data(
+      {
+        success: false,
+        submissionError: "Invalid cartoon ID."
+      } satisfies AddItemActionResult,
+      { status: 400 }
+    );
+  }
+
+  if (watchStatus === null) {
+    return data(
+      {
+        success: false,
+        submissionError: "Invalid status"
+      } satisfies AddItemActionResult,
+      { status: 400 }
+    );
+  }
+
+  try {
+    await addWatchlistItem(cartoonId, watchStatus);
+    return data({ success: true } satisfies AddItemActionResult);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return data(
+        {
+          success: false,
+          submissionError: error.message
+        } satisfies AddItemActionResult,
         { status: error.status }
       );
     }

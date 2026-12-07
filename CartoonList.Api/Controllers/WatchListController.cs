@@ -29,6 +29,28 @@ public class WatchlistController(IWatchlistService watchlistService, UserManager
     }
 
 
+    [HttpGet("{cartoonId}")]
+    public async Task<ActionResult<WatchlistItemDto>> GetById(int cartoonId)
+    {
+        var userIdClaim = userManager.GetUserId(User);
+
+        if (!Guid.TryParse(userIdClaim, out var userId)) return Unauthorized();
+
+        var result = await watchlistService.GetItem(userId, cartoonId);
+        Console.WriteLine(result.IsSuccess);
+        if (!result.IsSuccess)
+        {
+            return result.Error switch
+            {
+                ListError.ListItemNotFound => NotFound("Item doesnt exist"),
+                _ => StatusCode(500)
+            };
+        }
+
+        return Ok(result.Value);
+    }
+
+
     [HttpPost]
     public async Task<ActionResult<WatchlistItemDto>> Post(AddWatchlistItemRequest item)
     {
@@ -58,9 +80,9 @@ public class WatchlistController(IWatchlistService watchlistService, UserManager
     [HttpPatch("{cartoonId}")]
     public async Task<ActionResult<WatchlistItemDto>> Patch(int cartoonId, UpdateWatchlistItemRequest item)
     {
-        var userIdCliam = userManager.GetUserId(User);
+        var userIdClaim = userManager.GetUserId(User);
 
-        if (!Guid.TryParse(userIdCliam, out var userId))
+        if (!Guid.TryParse(userIdClaim, out var userId))
         {
             return Unauthorized("Invalid User");
         }

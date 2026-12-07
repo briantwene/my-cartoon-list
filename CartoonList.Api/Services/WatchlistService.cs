@@ -127,4 +127,16 @@ public class WatchlistService(AppDbContext db) : IWatchlistService
 
         return new(null);
     }
-}
+
+    public async Task<Result<WatchlistItemDto>> GetItem(Guid userId, int cartoonId)
+    {
+        var item = await db.WatchlistItems.Include(item => item.Cartoon).FirstOrDefaultAsync((item) => item.UserId == userId && item.CartoonId == cartoonId);
+
+        if (item == null)
+        {
+            return new(null, ListError.ListItemNotFound);
+        }
+
+        return new(item.ToDto(), null);
+    }
+} 
