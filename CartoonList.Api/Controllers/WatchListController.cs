@@ -80,9 +80,9 @@ public class WatchlistController(IWatchlistService watchlistService, UserManager
     [HttpPatch("{cartoonId}")]
     public async Task<ActionResult<WatchlistItemDto>> Patch(int cartoonId, UpdateWatchlistItemRequest item)
     {
-        var userIdCliam = userManager.GetUserId(User);
+        var userIdClaim = userManager.GetUserId(User);
 
-        if (!Guid.TryParse(userIdCliam, out var userId))
+        if (!Guid.TryParse(userIdClaim, out var userId))
         {
             return Unauthorized("Invalid User");
         }
