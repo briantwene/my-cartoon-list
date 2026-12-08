@@ -28,7 +28,7 @@ function CartoonDetailsPage() {
       {/* Header */}
       <header>
         <h1 className="text-3xl font-bold">{cartoon.name}</h1>
-        <p className="text-brand-muted">{cartoon.year}</p>
+        <p className="text-base-content/70">{cartoon.year}</p>
       </header>
       <div className="flex flex-col gap-8 md:flex-row">
         <aside className="w-full shrink-0 md:w-52 flex flex-col">
@@ -38,11 +38,15 @@ function CartoonDetailsPage() {
             {cartoon.posterUrl === null ? (
               <PosterPlaceholder />
             ) : (
-              <img className="object-cover" src={cartoon.posterUrl} alt="" />
+              <img
+                className="object-cover h-full w-full"
+                src={cartoon.posterUrl}
+                alt={`{cartoon.name} poster`}
+              />
             )}
           </div>
 
-          <div>
+          <div className="mt-4">
             {!user && (
               <Link to="/login" className="btn btn-primary">
                 Log in to add to My List
@@ -54,7 +58,7 @@ function CartoonDetailsPage() {
                 method="patch"
                 action={`/my-list/${params?.cartoonId}/update`}
               >
-                <fieldset className="fieldset mt-4 mb-2">
+                <fieldset className="fieldset mb-2">
                   <label htmlFor="status" className="label">
                     Update status
                   </label>
@@ -86,7 +90,7 @@ function CartoonDetailsPage() {
                 method="POST"
                 action={`/catalogue/${params?.cartoonId}/add`}
               >
-                <fieldset className="fieldset mt-4 mb-2">
+                <fieldset className="fieldset mb-2">
                   <label htmlFor="status" className="label">
                     Add to list
                   </label>

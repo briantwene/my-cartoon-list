@@ -12,7 +12,7 @@ function RegisterPage() {
       <div className="flex-1 flex flex-col justify-center items-center gap-6">
         <h1>Register</h1>
         <Form method="POST" className="max-w-sm">
-          <fieldset className="fieldset bg-base-100 border-base-300 rounded-box w-xs border p-4">
+          <fieldset className="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
             {actionData?.submissionError && (
               <p role="alert" className="text-error text-sm">
                 {actionData.submissionError}
@@ -70,7 +70,7 @@ function RegisterPage() {
             <button
               disabled={isLoading}
               type="submit"
-              className="btn btn-neutral mt-4"
+              className="btn btn-primary mt-4"
             >
               {isLoading ? "Logging In..." : "Login"}
             </button>

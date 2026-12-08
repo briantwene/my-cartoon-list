@@ -76,7 +76,7 @@ function MyListPage() {
       {items.length === 0 ? (
         <div className="text-center py-12">
           <h2 className="text-xl font-semibold">Your list is empty</h2>
-          <p className="text-brand-muted mt-2">
+          <p className="text-base-content/70 mt-2">
             Start exploring and add some animated series to your list.
           </p>
           <Link to="/search" className="btn btn-primary mt-4">
@@ -102,7 +102,7 @@ function MyListPage() {
           deleteFormRef.current?.reset();
           deleteFetcher.reset();
         }}
-        className="modal"
+        className="modal modal-bottom sm:modal-middle"
       >
         <div className="modal-box">
           <p>
@@ -113,6 +113,13 @@ function MyListPage() {
               <p className="text-error">{deleteFetcher.data.submissionError}</p>
             )}
           <div className="modal-action">
+            <button
+              className="btn"
+              onClick={closeDeleteModal}
+              disabled={isDeleting}
+            >
+              Cancel
+            </button>
             <deleteFetcher.Form
               key={deletingItem?.cartoonId}
               ref={deleteFormRef}
@@ -121,27 +128,24 @@ function MyListPage() {
             >
               <button
                 disabled={isDeleting}
-                className="btn btn-primary"
+                className="btn btn-error"
                 type="submit"
               >
-                {isDeleting ? "Deleting..." : "Yes"}
+                {isDeleting ? "Removing..." : "Remove"}
               </button>
             </deleteFetcher.Form>
-            <button className="btn" onClick={closeDeleteModal}>
-              No
-            </button>
           </div>
         </div>
       </dialog>
       <dialog
         ref={updateModalRef}
-        className="modal"
+        className="modal modal-bottom sm:modal-middle"
         onClose={() => {
           updateFormRef.current?.reset();
           updateFetcher.reset();
         }}
       >
-        <div className="modal-box text-brand-text flex flex-col gap-2">
+        <div className="modal-box flex flex-col gap-2">
           <h1 className="text-xl font-semibold">Edit Cartoon</h1>
 
           <updateFetcher.Form

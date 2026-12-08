@@ -32,8 +32,8 @@ function CartoonCard({ cartoon }: CartoonCardProps) {
         </div>
 
         <div className="">
-          <p className="font-semibold text-brand-text">{cartoon.name}</p>
-          <p className="text-brand-muted">{metadata}</p>
+          <p className="font-semibold text-base-content">{cartoon.name}</p>
+          <p className="text-base-content/70">{metadata}</p>
         </div>
       </article>
     </Link>

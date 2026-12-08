@@ -28,8 +28,8 @@ function CataloguePage() {
             Search cartoons by title
           </label>
 
-          <div className="flex items-center gap-2 border border-brand-elevated rounded-md bg-brand-surface focus-within:border-brand-primary px-2 py-2">
-            <Search size={18} className="text-brand-muted" aria-hidden="true" />
+          <label className="input focus-within:input-primary">
+            <Search size={18} className="opacity-60" aria-hidden="true" />
 
             <input
               key={title}
@@ -38,14 +38,13 @@ function CataloguePage() {
               type="search"
               placeholder="Search cartoons..."
               defaultValue={title}
-              className="outline-none bg-transparent"
             />
-          </div>
+          </label>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="rounded-md bg-brand-primary px-4 py-2 font-medium text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary disabled:cursor-wait disabled:opacity-60"
+            className="btn btn-primary"
           >
             {isLoading ? "Searching..." : "Search"}
           </button>
@@ -53,12 +52,12 @@ function CataloguePage() {
       </section>
 
       {isLoading && <p>Loading.....</p>}
-
-      {!hasCartoons ? (
+      {!hasCartoons && !isLoading && (
         <section>
           <p>No cartoons found.</p>
         </section>
-      ) : (
+      )}
+      {hasCartoons && (
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {cartoons.map((cartoon) => (
             <CartoonCard key={cartoon.id} cartoon={cartoon} />

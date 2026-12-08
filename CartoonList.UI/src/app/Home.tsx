@@ -11,7 +11,7 @@ function Home() {
         </p>
         <Link
           to="/search"
-          className="rounded-lg bg-brand-primary px-5 py-3 font-semibold text-white hover:bg-violet-500"
+          className="btn btn-primary btn-lg"
         >
           Explore Cartoons
         </Link>
