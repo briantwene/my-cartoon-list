@@ -1,6 +1,7 @@
 import {
   Form,
   useLoaderData,
+  useLocation,
   useNavigation,
   useSearchParams
 } from "react-router";
@@ -12,9 +13,13 @@ import PageContainer from "../../components/PageContainer";
 function CataloguePage() {
   const cartoons: Cartoon[] = useLoaderData();
   const [searchParams] = useSearchParams();
+
+  const location = useLocation();
   const navigation = useNavigation();
 
-  const isLoading = navigation.state === "loading";
+  const isSearching =
+    navigation.state === "loading" &&
+    navigation.location?.pathname === location.pathname;
   const title = searchParams.get("title") ?? "";
 
   const hasCartoons = cartoons.length > 0;
@@ -43,16 +48,23 @@ function CataloguePage() {
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isSearching}
             className="btn btn-primary"
           >
-            {isLoading ? "Searching..." : "Search"}
+            {isSearching ? "Searching..." : "Search"}
           </button>
         </Form>
       </section>
 
-      {isLoading && <p>Loading.....</p>}
-      {!hasCartoons && !isLoading && (
+      <p role="status" className="text-base-content/70">
+        {isSearching && (
+          <>
+            Searching…
+            {hasCartoons && " Showing previous results."}
+          </>
+        )}
+      </p>
+      {!hasCartoons && !isSearching && (
         <section>
           <p>No cartoons found.</p>
         </section>
