@@ -14,6 +14,8 @@ import {
   Link
 } from "react-router";
 import WatchStatusSelect from "./components/WatchStatusSelect";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 function CartoonDetailsPage() {
   const { cartoon, watchlistItem } =
@@ -23,10 +25,31 @@ function CartoonDetailsPage() {
   const addFetcher = useFetcher<typeof addItemAction>();
   const updateFetcher = useFetcher<typeof updateItemAction>();
 
+  useEffect(() => {
+    if (addFetcher.state === "idle" && addFetcher.data?.success) {
+      toast.success(`Added ${cartoon.name} to your list.`);
+      updateFetcher.reset();
+    }
+
+    if (updateFetcher.state === "idle" && updateFetcher.data?.success) {
+      toast.success(`Updated ${cartoon.name} in your list.`);
+      updateFetcher.reset();
+    }
+  }, [
+    addFetcher.state,
+    addFetcher.data,
+    updateFetcher.data,
+    updateFetcher.state,
+    cartoon.name,
+    updateFetcher.reset,
+    addFetcher.reset,
+    updateFetcher
+  ]);
+
   return (
     <PageContainer>
       {/* Header */}
-      <header>
+      <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">{cartoon.name}</h1>
         <p className="text-base-content/70">{cartoon.year}</p>
       </header>
@@ -34,21 +57,21 @@ function CartoonDetailsPage() {
         <aside className="w-full shrink-0 md:w-52 flex flex-col">
           {/* Left panel */}
 
-          <div className="aspect-2/3 w-full max-w-52 self-center">
+          <div className="aspect-3/4 w-full max-w-52 self-center overflow-hidden rounded-md">
             {cartoon.posterUrl === null ? (
               <PosterPlaceholder />
             ) : (
               <img
                 className="object-cover h-full w-full"
                 src={cartoon.posterUrl}
-                alt={`{cartoon.name} poster`}
+                alt={`${cartoon.name} poster`}
               />
             )}
           </div>
 
           <div className="mt-4">
             {!user && (
-              <Link to="/login" className="btn btn-primary">
+              <Link to="/login" className="btn btn-primary w-full">
                 Log in to add to My List
               </Link>
             )}
@@ -73,13 +96,13 @@ function CartoonDetailsPage() {
                 </button>
                 {updateFetcher.data?.success === false &&
                   updateFetcher.data.errorType === "submission" && (
-                    <p className="text-error">
+                    <p className="text-error text-sm">
                       {updateFetcher.data.submissionError}
                     </p>
                   )}
                 {updateFetcher.data?.success === false &&
                   updateFetcher.data.errorType === "validation" && (
-                    <p className="text-error">
+                    <p className="text-error text-sm">
                       {updateFetcher.data.fieldErrors.status}
                     </p>
                   )}
@@ -107,10 +130,7 @@ function CartoonDetailsPage() {
                   {addFetcher.state !== "idle" ? "Adding..." : "Add to My List"}
                 </button>
                 {addFetcher.data?.success === false && (
-                  <p>{addFetcher.data.submissionError}</p>
-                )}
-                {addFetcher.data?.success === true && (
-                  <p className="text-success">Added to My List!</p>
+                  <p className="text-error text-sm">{addFetcher.data.submissionError}</p>
                 )}
               </addFetcher.Form>
             )}
@@ -119,12 +139,12 @@ function CartoonDetailsPage() {
         {/* Right panel - ratings description - tabbed items later */}
         <section className="min-w-0 flex-1 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <h4 className="text-xl font-bold">Synopsis</h4>
+            <h2 className="text-xl font-semibold">Synopsis</h2>
             <p>{cartoon.description}</p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h4 className="text-xl font-bold">Information</h4>
+            <h2 className="text-xl font-semibold">Information</h2>
             <p>Year: {cartoon.year}</p>
             <p>Network: {cartoon.network}</p>
           </div>

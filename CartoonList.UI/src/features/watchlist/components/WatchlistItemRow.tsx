@@ -18,7 +18,7 @@ function WatchlistItemRow({ item, onEdit, onDelete }: WatchlistItemProps) {
   return (
     <li className="list-row items-center">
       {/* Poster */}
-      <div className="w-20 md:w-28 shrink-0 aspect-3/4">
+      <div className="w-20 md:w-28 shrink-0 aspect-3/4 overflow-hidden rounded-md">
         {!item.posterUrl || loadFailed ? (
           <PosterPlaceholder />
         ) : (
@@ -47,7 +47,7 @@ function WatchlistItemRow({ item, onEdit, onDelete }: WatchlistItemProps) {
         </div>
 
         {/* Other metadata */}
-        <div className="">
+        <div>
           <p className="text-base-content/70">
             Rating: <span className="font-medium">{rating}</span>
           </p>

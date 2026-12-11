@@ -15,14 +15,14 @@ function CartoonCard({ cartoon }: CartoonCardProps) {
     .join(" - ");
 
   return (
-    <Link to={`/catalogue/${cartoon.id}`}>
+    <Link to={`/catalogue/${cartoon.id}`} className="group">
       <article className="flex flex-col gap-2">
-        <div className="aspect-3/4 w-full overflow-hidden rounded">
+        <div className="aspect-3/4 w-full overflow-hidden rounded-md">
           {!cartoon.posterUrl || loadFailed ? (
             <PosterPlaceholder />
           ) : (
             <img
-              className="h-full w-full object-fill"
+              className="h-full w-full object-cover"
               src={cartoon.posterUrl}
               alt={`Poster for ${cartoon.name}`}
               onError={() => setLoadFailed(true)}
@@ -31,8 +31,8 @@ function CartoonCard({ cartoon }: CartoonCardProps) {
           )}
         </div>
 
-        <div className="">
-          <p className="font-semibold text-base-content">{cartoon.name}</p>
+        <div>
+          <p className="font-semibold text-base-content group-hover:text-primary">{cartoon.name}</p>
           <p className="text-base-content/70">{metadata}</p>
         </div>
       </article>

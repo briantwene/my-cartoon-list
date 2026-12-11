@@ -10,9 +10,9 @@ function LoginPage() {
   return (
     <PageContainer>
       <div className="flex-1 flex flex-col justify-center items-center gap-6">
-        <h1>Login</h1>
-        <Form method="POST" className="max-w-sm">
-          <fieldset className="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
+        <h1 className="text-3xl font-bold">Login</h1>
+        <Form method="POST" className="w-full max-w-xs">
+          <fieldset className="fieldset bg-base-200 border-base-300 rounded-box w-full border p-4">
             {actionData?.submissionError && (
               <p role="alert" className="text-error text-sm">
                 {actionData.submissionError}
@@ -38,6 +38,7 @@ function LoginPage() {
               Password
             </label>
             <input
+              id="password"
               name="password"
               type="password"
               className="input w-full"
@@ -54,7 +55,7 @@ function LoginPage() {
             <button
               disabled={isLoading}
               type="submit"
-              className="btn btn-primary mt-4"
+              className="btn btn-primary mt-4 w-full"
             >
               {isLoading ? "Logging In..." : "Login"}
             </button>

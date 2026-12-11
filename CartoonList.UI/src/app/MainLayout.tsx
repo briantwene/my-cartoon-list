@@ -1,6 +1,7 @@
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import { Outlet, useLoaderData } from 'react-router';
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+import { Outlet, useLoaderData } from "react-router";
+import { Toaster } from "sonner";
 
 function MainLayout() {
   const user = useLoaderData();
@@ -11,6 +12,7 @@ function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <Toaster position="top-center" />
     </div>
   );
 }

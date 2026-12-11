@@ -27,13 +27,13 @@ function CataloguePage() {
   return (
     <PageContainer>
       <section className="flex flex-col gap-4">
-        <h1 className="text-2xl">Search</h1>
-        <Form className="flex items-center gap-4" method="get">
+        <h1 className="text-3xl font-bold">Search</h1>
+        <Form className="flex w-full max-w-xl items-center gap-4" method="get">
           <label htmlFor="cartoon-search" className="sr-only">
             Search cartoons by title
           </label>
 
-          <label className="input focus-within:input-primary">
+          <label className="input flex-1 focus-within:input-primary">
             <Search size={18} className="opacity-60" aria-hidden="true" />
 
             <input
@@ -56,17 +56,15 @@ function CataloguePage() {
         </Form>
       </section>
 
-      <p role="status" className="text-base-content/70">
-        {isSearching && (
-          <>
-            Searching…
-            {hasCartoons && " Showing previous results."}
-          </>
-        )}
-      </p>
+      {isSearching && (
+        <p role="status" className="text-base-content/70">
+          Searching…
+          {hasCartoons && " Showing previous results."}
+        </p>
+      )}
       {!hasCartoons && !isSearching && (
-        <section>
-          <p>No cartoons found.</p>
+        <section className="py-12 text-center">
+          <p className="text-base-content/70">No cartoons found.</p>
         </section>
       )}
       {hasCartoons && (

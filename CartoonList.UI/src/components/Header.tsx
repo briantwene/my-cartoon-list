@@ -66,18 +66,35 @@ function Header({ user }: HeaderProps) {
             </NavLink>
           )}
         </nav>
-        <section className="hidden lg:flex gap-6">
+        <section className="hidden lg:flex items-center gap-2">
           {user ? (
             <>
-              <p>{user.email}</p>
+              <p className="max-w-48 truncate" title={user.email}>
+                {user.email}
+              </p>
               <Form method="post" action="/logout">
-                <button type="submit">Log out</button>
+                <button
+                  type="submit"
+                  className="btn btn-ghost btn-sm text-base font-normal"
+                >
+                  Log out
+                </button>
               </Form>
             </>
           ) : (
             <>
-              <Link to="/register">Sign Up</Link>
-              <Link to="/login">Log In</Link>
+              <Link
+                to="/register"
+                className="btn btn-ghost btn-sm text-base font-normal"
+              >
+                Sign Up
+              </Link>
+              <Link
+                to="/login"
+                className="btn btn-ghost btn-sm text-base font-normal"
+              >
+                Log In
+              </Link>
             </>
           )}
         </section>
