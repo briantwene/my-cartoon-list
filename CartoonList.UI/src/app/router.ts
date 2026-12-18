@@ -13,6 +13,7 @@ import { getCurrentUser } from "../features/auth/authApi";
 import RegisterPage from "../features/auth/RegisterPage";
 import AppErrorBoundary from "./AppErrorBoundary";
 import { myListLoader } from "../features/watchlist/watchlistLoaders";
+import MyListErrorBoundary from "../features/watchlist/MyListErrorBoundary";
 import {
   addItemAction,
   deleteItemAction,
@@ -24,6 +25,7 @@ import {
 } from "../features/catalogue/catalogueLoaders";
 import CartoonDetailsPage from "../features/catalogue/CartoonDetailsPage";
 import CartoonDetailsErrorBoundary from "../features/catalogue/CartoonDetailsErrorBoundary";
+import CatalogueErrorBoundary from "../features/catalogue/CatalogueErrorBoundary";
 import { loadCurrentUser } from "../features/auth/authLoaders";
 
 export const router = createBrowserRouter([
@@ -38,7 +40,8 @@ export const router = createBrowserRouter([
       {
         path: "search",
         Component: CataloguePage,
-        loader: catalogueLoader
+        loader: catalogueLoader,
+        ErrorBoundary: CatalogueErrorBoundary
       },
       {
         path: "catalogue/:cartoonId",
@@ -50,7 +53,8 @@ export const router = createBrowserRouter([
       {
         path: "my-list",
         Component: MyListPage,
-        loader: myListLoader
+        loader: myListLoader,
+        ErrorBoundary: MyListErrorBoundary
       },
       { path: "my-list/:cartoonId/update", action: updateItemAction },
       { path: "my-list/:cartoonId/delete", action: deleteItemAction },

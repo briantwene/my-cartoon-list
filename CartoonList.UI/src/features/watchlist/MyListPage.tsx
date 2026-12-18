@@ -6,6 +6,7 @@ import type { WatchlistItem } from "./watchlist.types";
 import { useEffect, useRef, useState } from "react";
 import { watchStatusLabels } from "./WatchStatusLabels";
 import type { deleteItemAction, updateItemAction } from "./watchlistActions";
+import { toast } from "sonner";
 
 function MyListPage() {
   const items = useLoaderData<typeof myListLoader>();
@@ -34,14 +35,10 @@ function MyListPage() {
 
   const closeDeleteModal = () => {
     deleteModalRef.current?.close();
-    deleteFormRef.current?.reset();
-    deleteFetcher.reset();
   };
 
   const closeUpdateModal = () => {
     updateModalRef.current?.close();
-    updateFormRef.current?.reset();
-    updateFetcher.reset();
   };
 
   const isSaving = updateFetcher.state != "idle";
@@ -51,12 +48,14 @@ function MyListPage() {
     if (updateFetcher.state === "idle" && updateFetcher.data?.success) {
       updateModalRef.current?.close();
       updateFormRef.current?.reset();
+      toast.success(`Updated ${editingItem?.cartoonName} in your list.`);
       resetUpdateFetcher();
     }
 
     if (deleteFetcher.state === "idle" && deleteFetcher.data?.success) {
       deleteModalRef.current?.close();
       deleteFormRef.current?.reset();
+      toast.success(`Removed ${deletingItem?.cartoonName} from your list.`);
       resetDeleteFetcher();
     }
   }, [
@@ -65,18 +64,24 @@ function MyListPage() {
     deleteFetcher.state,
     deleteFetcher.data,
     resetDeleteFetcher,
-    resetUpdateFetcher
+    resetUpdateFetcher,
+    editingItem?.cartoonName,
+    deletingItem?.cartoonName
   ]);
 
   return (
     <PageContainer>
-      <section>My List</section>
-      <section>filters here</section>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold">My List</h1>
+        <p className="text-base-content/70">
+          Keep track of the animated series you're watching
+        </p>
+      </header>
 
       {items.length === 0 ? (
         <div className="text-center py-12">
           <h2 className="text-xl font-semibold">Your list is empty</h2>
-          <p className="text-brand-muted mt-2">
+          <p className="text-base-content/70 mt-2">
             Start exploring and add some animated series to your list.
           </p>
           <Link to="/search" className="btn btn-primary mt-4">
@@ -102,17 +107,24 @@ function MyListPage() {
           deleteFormRef.current?.reset();
           deleteFetcher.reset();
         }}
-        className="modal"
+        className="modal modal-bottom sm:modal-middle"
       >
-        <div className="modal-box">
+        <div className="modal-box flex flex-col gap-2">
           <p>
             Are you sure you want to remove <b>{deletingItem?.cartoonName}</b>?
           </p>
           {deleteFetcher.data?.success === false &&
             deleteFetcher.data.errorType === "submission" && (
-              <p className="text-error">{deleteFetcher.data.submissionError}</p>
+              <p className="text-error text-sm">{deleteFetcher.data.submissionError}</p>
             )}
           <div className="modal-action">
+            <button
+              className="btn"
+              onClick={closeDeleteModal}
+              disabled={isDeleting}
+            >
+              Cancel
+            </button>
             <deleteFetcher.Form
               key={deletingItem?.cartoonId}
               ref={deleteFormRef}
@@ -121,30 +133,28 @@ function MyListPage() {
             >
               <button
                 disabled={isDeleting}
-                className="btn btn-primary"
+                className="btn btn-error"
                 type="submit"
               >
-                {isDeleting ? "Deleting..." : "Yes"}
+                {isDeleting ? "Removing..." : "Remove"}
               </button>
             </deleteFetcher.Form>
-            <button className="btn" onClick={closeDeleteModal}>
-              No
-            </button>
           </div>
         </div>
       </dialog>
       <dialog
         ref={updateModalRef}
-        className="modal"
+        className="modal modal-bottom sm:modal-middle"
         onClose={() => {
           updateFormRef.current?.reset();
           updateFetcher.reset();
         }}
       >
-        <div className="modal-box text-brand-text flex flex-col gap-2">
-          <h1 className="text-xl font-semibold">Edit Cartoon</h1>
+        <div className="modal-box flex flex-col gap-2">
+          <h2 className="text-xl font-semibold">Edit Cartoon</h2>
 
           <updateFetcher.Form
+            className="flex flex-col gap-2"
             ref={updateFormRef}
             key={editingItem?.cartoonId}
             method="patch"
@@ -173,7 +183,7 @@ function MyListPage() {
               </select>
               {updateFetcher.data?.success === false &&
                 updateFetcher.data.errorType === "validation" && (
-                  <p className="text-error">
+                  <p className="text-error text-sm">
                     {updateFetcher.data.fieldErrors.status}
                   </p>
                 )}
@@ -194,7 +204,7 @@ function MyListPage() {
               />
               {updateFetcher.data?.success === false &&
                 updateFetcher.data.errorType === "validation" && (
-                  <p className="text-error">
+                  <p className="text-error text-sm">
                     {updateFetcher.data.fieldErrors.rating}
                   </p>
                 )}
@@ -215,7 +225,7 @@ function MyListPage() {
               />
               {updateFetcher.data?.success === false &&
                 updateFetcher.data.errorType === "validation" && (
-                  <p className="text-error">
+                  <p className="text-error text-sm">
                     {updateFetcher.data.fieldErrors.nostalgiaRating}
                   </p>
                 )}
@@ -234,7 +244,7 @@ function MyListPage() {
 
               {updateFetcher.data?.success === false &&
                 updateFetcher.data.errorType === "validation" && (
-                  <p className="text-error">
+                  <p className="text-error text-sm">
                     {updateFetcher.data.fieldErrors.notes}
                   </p>
                 )}
@@ -242,7 +252,7 @@ function MyListPage() {
 
             {updateFetcher.data?.success === false &&
               updateFetcher.data.errorType === "submission" && (
-                <p className="text-error">
+                <p className="text-error text-sm">
                   {updateFetcher.data.submissionError}
                 </p>
               )}

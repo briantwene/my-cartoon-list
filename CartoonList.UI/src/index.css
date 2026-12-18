@@ -1,11 +1,11 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 @plugin "daisyui";
 
 @plugin "daisyui/theme" {
-  name: 'midnight-nostalgia';
-  default: false;
-  prefersdark: false;
-  color-scheme: 'light';
+  name: "midnight-nostalgia";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
   --color-base-100: #0c1024;
   --color-base-200: #182044;
   --color-base-300: #242044;
@@ -26,25 +26,12 @@
   --color-warning-content: #0c1024;
   --color-error: #fb7185;
   --color-error-content: #0c1024;
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.25rem;
-  --size-selector: 0.3125rem;
-  --size-field: 0.3125rem;
-  --border: 2px;
+  --radius-selector: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
   --depth: 1;
   --noise: 0;
-}
-
-@theme {
-  --color-brand-background: #0c1024;
-  --color-brand-surface: #182044;
-  --color-brand-elevated: #242044;
-
-  --color-brand-primary: #a855f7;
-  --color-brand-secondary: #38bdf8;
-  --color-brand-highlight: #2dd4bf;
-
-  --color-brand-text: #f8fafc;
-  --color-brand-muted: #b6bbd1;
 }
