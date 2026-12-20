@@ -1,7 +1,7 @@
 import { data, type LoaderFunctionArgs } from "react-router";
 
 import { ApiError } from "../../utils/ApiError";
-import { getCartoons, getCartoon } from "./catalogueApi";
+import { getCartoons, getCartoon } from "./CatalogueApi";
 import { getWatchlistItem } from "../watchlist/watchlistApi";
 
 export async function catalogueLoader({ request }: LoaderFunctionArgs) {

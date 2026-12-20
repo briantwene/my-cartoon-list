@@ -13,7 +13,6 @@ export async function getCartoons(title?: string): Promise<Cartoon[]> {
   }
 
   const result: Cartoon[] = await response.json();
-  console.log(result);
 
   return result;
 }
