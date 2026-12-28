@@ -12,11 +12,6 @@ Load them into database
 */
 
 
-
-
-
-
-
 // HTTP Client
 using System.Net.Http.Json;
 using CartoonList.Api.Data;
@@ -93,12 +88,13 @@ class Program
 
             foreach (var cartoon in filteredResults)
             {
+
                 results.Add(new Cartoon()
                 {
                     ProviderId = cartoon.Show.Id,
                     Name = cartoon.Show.Name,
                     Network = cartoon.Show.Network?.Name,
-                    Description = cartoon.Show.Summary,
+                    Description = DescriptionCleaner.CleanDescription(cartoon.Show.Summary),
                     Year = cartoon.Show.Premiered?.Year,
                     PosterUrl = cartoon.Show.Image?.Original,
 
