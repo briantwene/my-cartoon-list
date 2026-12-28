@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CartoonList.Api\CartoonList.Api.csproj" />
+    <ProjectReference Include="..\CartoonList.Importer\CartoonList.Importer.csproj"/>
   </ItemGroup>
 
 </Project>

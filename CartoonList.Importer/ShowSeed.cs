@@ -160,6 +160,11 @@ internal static class SeedTitles
         new("Stoked", 2009),
         new("Jurassic World: Camp Cretaceous", 2020),
         new("Wayside", 2007),
-        new("Baby Blues", 2000)
+        new("Baby Blues", 2000),
+        new("Turbo Teen", 1984),
+        new("Camp Lazlo", 2005),
+        new("Wacky Races", 1985),
+        new("La Storia Della Arcana Famiglia", 2012),
+        new("Witch Detectives", 2026),
     ];
 }

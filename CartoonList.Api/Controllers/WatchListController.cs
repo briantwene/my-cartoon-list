@@ -1,8 +1,3 @@
-
-
-
-
-using System.Security.Claims;
 using CartoonList.Api.Controllers;
 using CartoonList.Api.DTOs;
 using CartoonList.Api.Entities;
@@ -37,7 +32,7 @@ public class WatchlistController(IWatchlistService watchlistService, UserManager
         if (!Guid.TryParse(userIdClaim, out var userId)) return Unauthorized();
 
         var result = await watchlistService.GetItem(userId, cartoonId);
-        Console.WriteLine(result.IsSuccess);
+
         if (!result.IsSuccess)
         {
             return result.Error switch
